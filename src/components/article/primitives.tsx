@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
 
 export function Logo({ src }: { src: string }) {
@@ -12,6 +12,54 @@ export function Logo({ src }: { src: string }) {
       referrerPolicy="no-referrer"
       className="ar-logo"
     />
+  );
+}
+
+/**
+ * Scroll-linked 1.5px hairline on the bottom edge of the sticky bar. The width
+ * is a composited scaleX on a zero-height layout box, so reading position can
+ * never reflow the page.
+ */
+export function ReadingProgress() {
+  const bar = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const element = bar.current;
+    if (!element) return;
+
+    let frame = 0;
+    const paint = () => {
+      frame = 0;
+      const doc = document.documentElement;
+      const scrollable = doc.scrollHeight - doc.clientHeight;
+      const ratio = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+      element.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    };
+    const onScroll = () => {
+      if (frame === 0) frame = window.requestAnimationFrame(paint);
+    };
+
+    paint();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame !== 0) window.cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  return <span ref={bar} className="ar-progress" aria-hidden="true" />;
+}
+
+/** Inline superscript that pairs with the row's right-margin sidenote. */
+export function NoteRef({ n, href, label }: { n: number; href: string; label: string }) {
+  return (
+    <sup className="ar-mark">
+      <a href={href} aria-label={label}>
+        {n}
+      </a>
+    </sup>
   );
 }
 
@@ -38,8 +86,13 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
         aria-label={label}
       >
         {state === "copied" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-        {state === "copied" ? "Copied" : "Copy"}
+        <span key={state} className="ar-copy-label">
+          {state === "copied" ? "Copied" : "Copy"}
+        </span>
       </button>
+      <span role="status" className="ar-sr">
+        {state === "copied" ? "Copied to clipboard" : ""}
+      </span>
       {state === "failed" && (
         <span role="alert" className="ar-copy-error">
           Select the text to copy.

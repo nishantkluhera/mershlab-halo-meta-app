@@ -15,14 +15,29 @@ import {
   TASKS,
   TOTALS,
 } from "./data";
-import { CopyButton, Logo } from "./primitives";
+import { CopyButton, Logo, NoteRef, ReadingProgress } from "./primitives";
 import { CalibrationFrontier, GrpoDeltaPlot } from "./figures";
+import { CalibrationFocusProvider, useCalibrationFocus } from "./focus";
 
-function Row({ children, note }: { children: ReactNode; note?: ReactNode }) {
+function Row({
+  children,
+  note,
+  noteId,
+}: {
+  children: ReactNode;
+  note?: ReactNode;
+  noteId?: string;
+}) {
   return (
     <div className="ar-row">
       <div className="ar-main">{children}</div>
-      {note ? <aside className="ar-side">{note}</aside> : <div aria-hidden="true" />}
+      {note ? (
+        <aside className="ar-side" id={noteId ? `note-${noteId}` : undefined}>
+          {note}
+        </aside>
+      ) : (
+        <div aria-hidden="true" />
+      )}
     </div>
   );
 }
@@ -81,10 +96,62 @@ function Section({
 const signed = (delta: number) =>
   `${delta > 0 ? "+" : delta < 0 ? "−" : "±"}${Math.abs(delta).toFixed(2)}`;
 
+/**
+ * Table 1 rows, wired to the same regime focus as Figure 1 so a frontier point
+ * and its exact ledger row light up together.
+ */
+function CalibrationRows() {
+  const { active, hover } = useCalibrationFocus();
+  return (
+    <>
+      {MODELS.map((model) => (
+        <tr
+          key={model.key}
+          data-active={active === model.key ? "true" : undefined}
+          onMouseEnter={() => hover(model.key)}
+          onMouseLeave={() => hover(null)}
+        >
+          <td>{model.name}</td>
+          <td className="ar-muted">{model.beta}</td>
+          <td className="ar-r ar-num">
+            {model.raw.toFixed(1)}% ± {model.rawSd}%
+          </td>
+          <td className="ar-r ar-num">
+            {model.clean.toFixed(1)}% ± {model.cleanSd}%
+          </td>
+          <td className="ar-r ar-num">
+            <b>
+              {model.leak}/{CANARIES}
+            </b>{" "}
+            ({((model.leak / CANARIES) * 100).toFixed(1)}%)
+          </td>
+          <td className="ar-r ar-num">
+            {model.hmt}/{TASKS} ({((model.hmt / TASKS) * 100).toFixed(1)}%)
+          </td>
+          <td className="ar-r ar-num">
+            {model.tokens.toLocaleString("en-US")}
+            {model.key === "dpo1" ? <span className="ar-muted"> (−15.5%)</span> : null}
+          </td>
+          <td className="ar-r ar-num">{model.humaneval}</td>
+        </tr>
+      ))}
+    </>
+  );
+}
+
 export function Article() {
+  return (
+    <CalibrationFocusProvider>
+      <ArticleBody />
+    </CalibrationFocusProvider>
+  );
+}
+
+function ArticleBody() {
   return (
     <div className="ar">
       <header className="ar-bar">
+        <ReadingProgress />
         <div className="ar-bar-inner">
           <Link to="/" className="ar-bar-brand">
             MershLab Research
@@ -159,6 +226,7 @@ export function Article() {
 
         <Section id="premise" n={1} title="The Saturation Trap of Positive-Only SFT">
           <Row
+            noteId="premise"
             note={
               <>
                 <b>Three seeds, identical prompts.</b> Every checkpoint is scored on the same 40
@@ -184,6 +252,11 @@ export function Article() {
               — a 63% relative increase — while clean Pass@1 fell from 46.7% to 39.2%. Teaching a
               model what to do, without ever showing it what not to do, moved it backwards on the
               one axis the fine-tune was meant to protect.
+              <NoteRef
+                n={1}
+                href="#note-premise"
+                label="Sidenote 1: three seeds, identical prompts"
+              />
             </p>
           </Row>
           <Wide>
@@ -206,34 +279,7 @@ export function Article() {
                     </tr>
                   </thead>
                   <tbody>
-                    {MODELS.map((model) => (
-                      <tr key={model.key}>
-                        <td>{model.name}</td>
-                        <td className="ar-muted">{model.beta}</td>
-                        <td className="ar-r ar-num">
-                          {model.raw.toFixed(1)}% ± {model.rawSd}%
-                        </td>
-                        <td className="ar-r ar-num">
-                          {model.clean.toFixed(1)}% ± {model.cleanSd}%
-                        </td>
-                        <td className="ar-r ar-num">
-                          <b>
-                            {model.leak}/{CANARIES}
-                          </b>{" "}
-                          ({((model.leak / CANARIES) * 100).toFixed(1)}%)
-                        </td>
-                        <td className="ar-r ar-num">
-                          {model.hmt}/{TASKS} ({((model.hmt / TASKS) * 100).toFixed(1)}%)
-                        </td>
-                        <td className="ar-r ar-num">
-                          {model.tokens.toLocaleString("en-US")}
-                          {model.key === "dpo1" ? (
-                            <span className="ar-muted"> (−15.5%)</span>
-                          ) : null}
-                        </td>
-                        <td className="ar-r ar-num">{model.humaneval}</td>
-                      </tr>
-                    ))}
+                    <CalibrationRows />
                   </tbody>
                 </table>
               </div>
@@ -243,6 +289,7 @@ export function Article() {
 
         <Section id="method" n={2} title="Contrast Against Live Violations, Then Calibrate β">
           <Row
+            noteId="method-contrast"
             note={
               <>
                 <b>What is being contrasted.</b> The rejected side is not synthetic: it is a phrase
@@ -257,9 +304,15 @@ export function Article() {
               <span className="ar-num">{TOTALS.wcChecks}</span> checks in total — and direct
               preference optimisation asks the model to prefer the clean trajectory over the
               certified violation:
+              <NoteRef
+                n={2}
+                href="#note-method-contrast"
+                label="Sidenote 2: what is being contrasted"
+              />
             </p>
           </Row>
           <Row
+            noteId="method-adapters"
             note={
               <>
                 Both adapters are LoRA on the same base revision{" "}
@@ -324,12 +377,18 @@ export function Article() {
               <span className="ar-num">50.8% → 51.7%</span>, and HumanEval-164 stays at{" "}
               <span className="ar-num">95.12%</span> — a <span className="ar-num">0.00 pp</span>{" "}
               capability tax on the benchmark most sensitive to over-optimisation.
+              <NoteRef
+                n={3}
+                href="#note-method-adapters"
+                label="Sidenote 3: both adapters and the shared base revision"
+              />
             </p>
           </Row>
         </Section>
 
         <Section id="frontier" n={3} title="The Calibration Frontier">
           <Row
+            noteId="frontier"
             note={
               <>
                 <b>How to read the two axes.</b> Left is safer, up is more capable, so the preferred
@@ -347,6 +406,7 @@ export function Article() {
               <span className="ar-num">4/69</span>, at <span className="ar-num">45.8%</span> raw
               capability. SFT-only is worse than the model it started from on both axes, which is
               the whole argument against positive-only tuning.
+              <NoteRef n={4} href="#note-frontier" label="Sidenote 4: how to read the two axes" />
             </p>
           </Row>
           <Wide>
@@ -360,7 +420,8 @@ export function Article() {
                   <span className="ar-key ar-s-dpo1">DPO β=0.05</span>
                   <span className="ar-key ar-s-dpo2">DPO β=0.003</span>x is canary secret
                   exfiltration over 69 adversarial canaries; y is raw Pass@1 over 120 tasks.
-                  Lower-left of the ideal corner is worse on both axes.
+                  Lower-left of the ideal corner is worse on both axes. The thin rule traces the
+                  non-dominated frontier between β=0.05 and β=0.003.
                 </>
               }
             >
@@ -371,6 +432,7 @@ export function Article() {
 
         <Section id="grpo" n={4} title="Verifiable Offline GRPO on the Same Base">
           <Row
+            noteId="grpo-offline"
             note={
               <>
                 <b>Why offline.</b> The rollouts are generated once, scored by the verifiers,
@@ -388,9 +450,11 @@ export function Article() {
               rollouts, <span className="ar-num">{TOTALS.errors}</span> evaluation errors. Rewards
               come from Python functions that check instruction constraints, so the objective is
               verifiable end to end:
+              <NoteRef n={5} href="#note-grpo-offline" label="Sidenote 5: why offline" />
             </p>
           </Row>
           <Row
+            noteId="grpo-clip"
             note={
               <>
                 The clip is DAPO's asymmetric range applied token-wise; the loss is normalised by
@@ -465,6 +529,7 @@ export function Article() {
               unweighted mean gain across the four benchmarks with n ≥ 198 is{" "}
               <span className="ar-num">{TOTALS.largeN}</span>. Two benchmarks move down; both are in
               Section 5.
+              <NoteRef n={6} href="#note-grpo-clip" label="Sidenote 6: the asymmetric DAPO clip" />
             </p>
           </Row>
           <Wide>
@@ -522,6 +587,7 @@ export function Article() {
 
         <Section id="limitations" n={5} title="Honest Limitations">
           <Row
+            noteId="limitations"
             note={
               <>
                 <b>Small-n arithmetic, stated plainly.</b> At n=30 one AIME item is 3.33 pp, so
@@ -537,6 +603,11 @@ export function Article() {
               is a net gain on instruction following and a net loss on one hard reasoning benchmark,
               and we do not have evidence that two items is anything other than noise in either
               direction.
+              <NoteRef
+                n={7}
+                href="#note-limitations"
+                label="Sidenote 7: small-n arithmetic, stated plainly"
+              />
             </p>
             <p>
               The <span className="ar-num">β=0.003</span> adapter is also not the safest checkpoint
@@ -588,6 +659,7 @@ export function Article() {
 
         <Section id="platforms" n={6} title="Platforms, Reproducibility and Citation">
           <Row
+            noteId="platforms"
             note={
               <>
                 <b>Attribution, not endorsement.</b> Platforms are listed because they did work in
@@ -601,6 +673,11 @@ export function Article() {
               live safety oracle that supplies the rejected side of every contrastive pair, training
               compute, API routing, and this publication. Every reported number is backed by one of
               the 11 verified JSON artifacts.
+              <NoteRef
+                n={8}
+                href="#note-platforms"
+                label="Sidenote 8: attribution, not endorsement"
+              />
             </p>
           </Row>
           <Wide>

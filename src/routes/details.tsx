@@ -11,7 +11,7 @@ import {
   MODELS,
   TOTALS,
 } from "@/components/article/data";
-import { CopyButton } from "@/components/article/primitives";
+import { CopyButton, ReadingProgress } from "@/components/article/primitives";
 
 export const Route = createFileRoute("/details")({
   head: () => ({
@@ -77,6 +77,7 @@ function Details() {
   return (
     <div className="ar">
       <header className="ar-bar">
+        <ReadingProgress />
         <div className="ar-bar-inner">
           <Link to="/" className="ar-bar-brand">
             MershLab Research
