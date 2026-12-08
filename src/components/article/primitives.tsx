@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
 
-export function Logo({ src }: { src: string }) {
+/**
+ * 16px brand mark. Every partner mark is dark-dominant, so it flips to light ink
+ * on the dark paper by default; pass `invert={false}` for a mark that is
+ * already light.
+ */
+export function Logo({ src, invert = true }: { src: string; invert?: boolean }) {
   return (
     <img
       src={src}
@@ -11,6 +16,7 @@ export function Logo({ src }: { src: string }) {
       loading="lazy"
       referrerPolicy="no-referrer"
       className="ar-logo"
+      data-invert={invert ? "true" : undefined}
     />
   );
 }

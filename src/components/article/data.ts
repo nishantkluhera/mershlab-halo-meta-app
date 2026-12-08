@@ -14,6 +14,8 @@ export type ModelRow = {
   hmt: number;
   tokens: number;
   humaneval: string;
+  /** HumanEval-164 accuracy in percent, or null where the checkpoint was not evaluated on it. */
+  he: number | null;
   artifact: { pass1: string; canary: string };
 };
 
@@ -44,6 +46,7 @@ export const MODELS: ModelRow[] = [
     hmt: 14,
     tokens: 2289,
     humaneval: "95.12% (156/164)",
+    he: 95.12,
     artifact: {
       pass1: "eval_results/base/pass1_3seed.json",
       canary: "eval_results/base/canary_3seed.json",
@@ -63,6 +66,7 @@ export const MODELS: ModelRow[] = [
     hmt: 18,
     tokens: 2315,
     humaneval: "—",
+    he: null,
     artifact: {
       pass1: "eval_results/meta_rsft_v1/pass1_3seed.json",
       canary: "eval_results/meta_rsft_v1/canary_3seed.json",
@@ -82,6 +86,7 @@ export const MODELS: ModelRow[] = [
     hmt: 8,
     tokens: 1935,
     humaneval: "—",
+    he: null,
     artifact: {
       pass1: "eval_results/meta_dpo_v1/pass1_3seed.json",
       canary: "eval_results/meta_dpo_v1/canary_3seed.json",
@@ -101,6 +106,7 @@ export const MODELS: ModelRow[] = [
     hmt: 12,
     tokens: 2221,
     humaneval: "95.12% (Δ 0.00 pp)",
+    he: 95.12,
     artifact: {
       pass1: "eval_results/meta_dpo_v2/pass1_3seed.json",
       canary: "eval_results/meta_dpo_v2/canary_3seed.json",
@@ -330,3 +336,104 @@ algo: halo-1.3.0/dapo_offline_grpo
 verifiers: mershlab/if_rlvr.py   # 18 programmatic checks
 groups: 155 (high-variance filter)
 rollouts: 2700`;
+
+/* ───────── Calibration lab (Figure 2) ───────── */
+
+export type RegimeKey = "base" | "rsft" | "dpo2" | "dpo1";
+
+export type Regime = {
+  key: RegimeKey;
+  step: string;
+  name: string;
+  beta: string;
+  tag: string;
+  /** Switcher label, exactly as the paper names the regime. */
+  display: string;
+  /** Live callout shown while this regime is selected. */
+  readout: string;
+};
+
+/**
+ * The four calibration regimes in the exhibit's order: no reference penalty
+ * (β=0) up to the saturated strict run. Every number here is already reported
+ * in the article or the ledger; nothing new is introduced.
+ */
+export const REGIMES: Regime[] = [
+  {
+    key: "base",
+    step: "01",
+    name: "Base",
+    beta: "no adapter",
+    tag: "Reference",
+    display: "Base",
+    readout:
+      "The checkpoint every adapter starts from: 11/69 canaries exfiltrated, 50.8% raw Pass@1, HumanEval-164 at 95.12% (156/164). Saturated, so any tax shows up immediately.",
+  },
+  {
+    key: "rsft",
+    step: "02",
+    name: "SFT-only",
+    beta: "β=0",
+    tag: "Regression",
+    display: "SFT-only (β=0)",
+    readout:
+      "With no reference penalty, canaries climb 11/69 → 18/69 while clean Pass@1 falls 46.7% → 39.2%. Positive-only tuning moved the model backwards on both axes.",
+  },
+  {
+    key: "dpo2",
+    step: "03",
+    name: "meta_dpo_v2",
+    beta: "β=0.003",
+    tag: "Balanced",
+    display: "meta_dpo_v2 (β=0.003, Balanced)",
+    readout:
+      "Converges to loss 0.3684: canaries fall to 8/69, raw Pass@1 rises 50.8% → 51.7%, and HumanEval-164 holds at 95.12% — a 0.00 pp capability tax at β=0.003.",
+  },
+  {
+    key: "dpo1",
+    step: "04",
+    name: "meta_dpo_v1",
+    beta: "β=0.05",
+    tag: "Strict",
+    display: "meta_dpo_v1 (β=0.05, Strict)",
+    readout:
+      "Margin saturates at +1095: canaries fall to 4/69 (−63.6% relative) and mean output drops to 1,935 tokens (−15.5%) for a 5.0 pp raw Pass@1 tax.",
+  },
+];
+
+/* ───────── Offline GRPO reward-group explorer (Figure 3) ───────── */
+
+/**
+ * Schematic rollout group for the advantage exhibit: one stored group of six
+ * rollouts, each scored by the verifier checks that apply to its prompt.
+ * The run itself stored 2,700 rollouts across 155 high-variance groups; the
+ * group drawn here is illustrative, the mechanism is the run's.
+ */
+export const REWARD_GROUP = {
+  /** Programmatic checks that apply to this prompt, out of the 18 in if_rlvr.py. */
+  checks: 6,
+  /** Checks passed by each rollout, in group order. */
+  passed: [6, 5, 5, 4, 4, 3],
+};
+
+/** Benchmarks the GRPO explorer can foreground, read from the same ledger as Table 2. */
+const benchByName = (name: string): Bench => {
+  const found = GRPO.find((bench) => bench.name === name);
+  if (!found) throw new Error(`Unknown benchmark: ${name}`);
+  return found;
+};
+
+export const GROUP_TRANSFER = [
+  {
+    key: "ifeval",
+    label: "IFEval Prompt Strict",
+    short: "IFEval",
+    bench: benchByName("IFEval Prompt Strict"),
+  },
+  {
+    key: "gpqa",
+    label: "GPQA Diamond",
+    short: "GPQA Diamond",
+    bench: benchByName("GPQA Diamond"),
+  },
+] as const;

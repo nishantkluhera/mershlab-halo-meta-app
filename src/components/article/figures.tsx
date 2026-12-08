@@ -63,7 +63,8 @@ export function CalibrationFrontier() {
   const yTicks = [44, 46, 48, 50, 52, 54];
 
   const [plotRef, drawn] = useInViewOnce<HTMLDivElement>();
-  const { active, pinned, hover, toggle, clear } = useCalibrationFocus();
+  const { active, pinned, hover, toggle, clear, selected } = useCalibrationFocus();
+  const selectedModel = MODELS.find((model) => model.key === selected) ?? null;
 
   const frontier = paretoFrontier(MODELS);
   const [first, second] = frontier;
@@ -134,6 +135,20 @@ export function CalibrationFrontier() {
               <text x={frontierMid.x} y={frontierMid.y} className="ar-plot-note ar-frontier-label">
                 Pareto frontier
               </text>
+            ) : null}
+
+            {selectedModel ? (
+              <g
+                className={`${SERIES_CLASS[selectedModel.series]} ar-ring`}
+                aria-hidden="true"
+                style={{
+                  transform: `translate(${sx(leakPct(selectedModel)).toFixed(1)}px, ${sy(selectedModel.raw).toFixed(1)}px)`,
+                }}
+              >
+                <circle r={14} className="ar-ring-wash" />
+                <circle r={14} className="ar-ring-line" />
+                <circle r={20} className="ar-ring-trace" />
+              </g>
             ) : null}
 
             {MODELS.map((model, i) => {

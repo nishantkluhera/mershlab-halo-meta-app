@@ -4,30 +4,43 @@ type CalibrationFocusValue = {
   /** Hover wins over a pin, so inspection never needs a second click. */
   active: string | null;
   pinned: string | null;
+  /** Regime held by the calibration lab; drives the frontier ring. */
+  selected: string;
   hover: (key: string | null) => void;
   toggle: (key: string) => void;
+  select: (key: string) => void;
   clear: () => void;
 };
 
 const CalibrationFocusContext = createContext<CalibrationFocusValue | null>(null);
 
 /**
- * Shared regime focus for Figure 1 and the Table 1 rows, so a checkpoint can be
- * traced from the frontier into its exact ledger row without moving either.
+ * Shared regime focus for Figure 1, Figure 2 and the Table 1 rows, so a
+ * checkpoint can be traced from the lab into the frontier and its exact ledger
+ * row without moving either.
  */
-export function CalibrationFocusProvider({ children }: { children: ReactNode }) {
+export function CalibrationFocusProvider({
+  children,
+  initial = "base",
+}: {
+  children: ReactNode;
+  initial?: string;
+}) {
   const [pinned, setPinned] = useState<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
+  const [selected, setSelected] = useState(initial);
 
   const hover = useCallback((key: string | null) => setHovered(key), []);
+  const select = useCallback((key: string) => setSelected(key), []);
   const toggle = useCallback((key: string) => {
     setPinned((current) => (current === key ? null : key));
+    setSelected(key);
   }, []);
   const clear = useCallback(() => setPinned(null), []);
 
   const value = useMemo(
-    () => ({ active: hovered ?? pinned, pinned, hover, toggle, clear }),
-    [hovered, pinned, hover, toggle, clear],
+    () => ({ active: hovered ?? pinned, pinned, selected, hover, toggle, select, clear }),
+    [hovered, pinned, selected, hover, toggle, select, clear],
   );
 
   return (

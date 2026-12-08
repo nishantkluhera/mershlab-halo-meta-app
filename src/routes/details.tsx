@@ -11,7 +11,8 @@ import {
   MODELS,
   TOTALS,
 } from "@/components/article/data";
-import { CopyButton, ReadingProgress } from "@/components/article/primitives";
+import { CopyButton } from "@/components/article/primitives";
+import { SiteBar } from "@/components/article/header";
 
 export const Route = createFileRoute("/details")({
   head: () => ({
@@ -76,21 +77,7 @@ function Table({
 function Details() {
   return (
     <div className="ar">
-      <header className="ar-bar">
-        <ReadingProgress />
-        <div className="ar-bar-inner">
-          <Link to="/" className="ar-bar-brand">
-            MershLab Research
-          </Link>
-          <nav aria-label="Site">
-            <Link to="/">Article</Link>
-            <span aria-hidden="true">·</span>
-            <Link to="/details" aria-current="page">
-              Technical Ledger
-            </Link>
-          </nav>
-        </div>
-      </header>
+      <SiteBar current="ledger" />
 
       <header className="ar-row ar-ledger-hero">
         <div className="ar-main">

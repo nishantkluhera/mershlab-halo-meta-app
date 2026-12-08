@@ -15,9 +15,13 @@ import {
   TASKS,
   TOTALS,
 } from "./data";
-import { CopyButton, Logo, NoteRef, ReadingProgress } from "./primitives";
+import { CopyButton, Logo, NoteRef } from "./primitives";
 import { CalibrationFrontier, GrpoDeltaPlot } from "./figures";
 import { CalibrationFocusProvider, useCalibrationFocus } from "./focus";
+import { SiteBar } from "./header";
+import { CalibrationLab } from "./lab";
+import { RewardGroupExplorer } from "./groups";
+import { SectionMinimap } from "./minimap";
 
 function Row({
   children,
@@ -150,21 +154,8 @@ export function Article() {
 function ArticleBody() {
   return (
     <div className="ar">
-      <header className="ar-bar">
-        <ReadingProgress />
-        <div className="ar-bar-inner">
-          <Link to="/" className="ar-bar-brand">
-            MershLab Research
-          </Link>
-          <nav aria-label="Site">
-            <Link to="/" aria-current="page">
-              Article
-            </Link>
-            <span aria-hidden="true">·</span>
-            <Link to="/details">Technical Ledger</Link>
-          </nav>
-        </div>
-      </header>
+      <SectionMinimap />
+      <SiteBar current="article" />
 
       <article>
         <header className="ar-title-block">
@@ -198,9 +189,17 @@ function ArticleBody() {
                 <dd>
                   Nishant Luhera <span className="ar-muted">(Team lead: @nishantkluhera)</span>
                   <div className="ar-muted" style={{ marginTop: 2, fontSize: 11.5 }}>
-                    <a href="https://github.com/nishantkluhera" target="_blank" rel="noreferrer">GitHub</a> ·{" "}
-                    <a href="https://huggingface.co/nishantluhera" target="_blank" rel="noreferrer">Hugging Face</a> ·{" "}
-                    <a href="https://x.com/243nishant" target="_blank" rel="noreferrer">X (@243nishant)</a>
+                    <a href="https://github.com/nishantkluhera" target="_blank" rel="noreferrer">
+                      GitHub
+                    </a>{" "}
+                    ·{" "}
+                    <a href="https://huggingface.co/nishantluhera" target="_blank" rel="noreferrer">
+                      Hugging Face
+                    </a>{" "}
+                    ·{" "}
+                    <a href="https://x.com/243nishant" target="_blank" rel="noreferrer">
+                      X (@243nishant)
+                    </a>
                   </div>
                 </dd>
               </div>
@@ -433,6 +432,23 @@ function ArticleBody() {
               <CalibrationFrontier />
             </Figure>
           </Wide>
+          <Wide>
+            <Figure
+              label="Figure 2"
+              caption={
+                <>
+                  The KL-penalty calibration lab. Four regimes in the order they were run —{" "}
+                  <code>Base</code>, <code>SFT-only</code> (<code>β=0</code>),{" "}
+                  <code>meta_dpo_v2</code> (<code>β=0.003</code>) and <code>meta_dpo_v1</code> (
+                  <code>β=0.05</code>) — with every bar and callout read from Table 1. Switching a
+                  regime moves the ring on the frontier above, so the cost of a KL penalty is
+                  something you can step through rather than read off a table.
+                </>
+              }
+            >
+              <CalibrationLab />
+            </Figure>
+          </Wide>
         </Section>
 
         <Section id="grpo" n={4} title="Verifiable Offline GRPO on the Same Base">
@@ -539,8 +555,24 @@ function ArticleBody() {
           </Row>
           <Wide>
             <Figure
-              label="Figure 2"
-              caption="Change in accuracy after if_grpo_v1, in percentage points against the base model. Bars are clipped to ±8 pp; zero is parity. Raw percentages and denominators are in Table 2."
+              label="Figure 3"
+              caption={
+                <>
+                  The reward-group explorer. Switch between the verifier reward <i>r</i> and the
+                  group-relative advantage <i>Â</i>: the group mean slides to the centre and becomes
+                  zero, which is the whole of the <i>Â = (r − r̄) / σ</i> computation. Switch the
+                  third panel between IFEval Prompt Strict and GPQA Diamond to see where that
+                  gradient lands. The group is a worked example; the counts are the run's.
+                </>
+              }
+            >
+              <RewardGroupExplorer />
+            </Figure>
+          </Wide>
+          <Wide>
+            <Figure
+              label="Figure 4"
+              caption="Change in accuracy after if_grpo_v1, in percentage points against the base model, for every benchmark in Table 2. Bars are clipped to ±8 pp; zero is parity."
             >
               <GrpoDeltaPlot />
             </Figure>

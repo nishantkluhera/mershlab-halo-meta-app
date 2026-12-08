@@ -91,8 +91,14 @@
   --sidebar-border: oklch(0.929 0.013 255.508);
   --sidebar-ring: oklch(0.704 0.04 256.788);
 
+  color-scheme: light;
+
   /* Scholarly paper palette */
   --ar-paper: #ffffff;
+  /* Figure plates: identical geometry in both themes, paper-white by default. */
+  --ar-plate: #ffffff;
+  --ar-plate-line: transparent;
+  --ar-track: #eef0f4;
   --ar-ink: #141414;
   --ar-ink-2: #525252;
   --ar-abstract: #404040;
@@ -146,6 +152,30 @@
   --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.551 0.027 264.364);
+
+  /* "Obsidian Research": the same paper, printed dark. Every token is hand-set
+     against #0B0D11 so nothing is left as an inverted default. */
+  --ar-paper: #0b0d11;
+  --ar-plate: #12151c;
+  --ar-plate-line: rgba(255, 255, 255, 0.08);
+  --ar-track: rgba(255, 255, 255, 0.07);
+  --ar-ink: #e8eaf0;
+  --ar-ink-2: #94a3b8;
+  --ar-abstract: #c3cad8;
+  --ar-rule: rgba(255, 255, 255, 0.1);
+  --ar-rule-strong: rgba(255, 255, 255, 0.42);
+  --ar-link: #60a5fa;
+  --ar-wash: rgba(96, 165, 250, 0.09);
+  --ar-row-wash: rgba(255, 255, 255, 0.035);
+  --ar-row-active: rgba(96, 165, 250, 0.12);
+  --ar-fail: #f87171;
+  --ar-ok: #34d399;
+  --ar-mark: rgba(248, 113, 113, 0.14);
+  --ar-code-bg: #12151c;
+  --ar-c-base: #94a3b8;
+  --ar-c-sft: #f87171;
+  --ar-c-dpo1: #34d399;
+  --ar-c-dpo2: #60a5fa;
 }
 
 @layer base {
@@ -251,6 +281,12 @@
 }
 .ar-bar nav a[aria-current="page"] {
   color: var(--ar-ink);
+}
+.ar-bar-tools {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 14px;
 }
 .ar-bar nav a,
 .ar-rail nav a,
@@ -383,6 +419,7 @@
 /* Sections */
 .ar-section {
   padding-top: 56px;
+  scroll-margin-top: 64px;
 }
 .ar-section h2 {
   margin: 0 0 18px;
@@ -573,7 +610,10 @@
 /* Publication plots */
 .ar-plot {
   display: block;
+  box-sizing: border-box;
   max-width: none;
+  border: 1px solid var(--ar-plate-line);
+  background: var(--ar-plate);
   font-family: var(--font-sans);
 }
 .ar-grid {
@@ -601,7 +641,7 @@
 }
 .ar-dot {
   fill: var(--c);
-  stroke: var(--ar-paper);
+  stroke: var(--ar-plate);
   stroke-width: 2;
 }
 .ar-plot-group {
@@ -833,6 +873,7 @@
 .ar-block {
   padding: 34px 0 40px;
   border-bottom: 1px solid var(--ar-rule);
+  scroll-margin-top: 64px;
 }
 .ar-block:first-child {
   padding-top: 0;
@@ -1263,5 +1304,551 @@
   }
   .ar-motion .ar-zero-mark {
     opacity: 1;
+  }
+}
+
+/* ───────── Theme switch (48px bar) ───────── */
+
+.ar-theme {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--ar-rule);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ar-ink-2);
+  cursor: pointer;
+}
+.ar-theme:hover {
+  border-color: var(--ar-ink);
+  color: var(--ar-ink);
+}
+.ar-theme:focus-visible {
+  outline: 2px solid var(--ar-link);
+  outline-offset: 2px;
+}
+.ar-theme svg {
+  width: 13px;
+  height: 13px;
+}
+/* The icon swap is CSS-only, so the server-rendered button is already right. */
+.ar-theme .ar-theme-sun {
+  display: none;
+}
+.dark .ar-theme .ar-theme-sun {
+  display: block;
+}
+.dark .ar-theme .ar-theme-moon {
+  display: none;
+}
+
+/* Partner logos: dark-on-transparent vectors flip to light ink; tile marks keep
+   their own background, so they never become a white square. */
+.dark .ar-logo {
+  filter: grayscale(1) brightness(1.22);
+  opacity: 0.9;
+}
+.dark .ar-logo[data-invert="true"] {
+  filter: grayscale(1) invert(1) brightness(0.94);
+}
+
+/* ───────── Figure 1: selected-regime ring on the frontier ───────── */
+
+.ar-ring {
+  pointer-events: none;
+  transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ar-ring-wash {
+  fill: var(--c);
+  opacity: 0.12;
+}
+.ar-ring-line {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 1.5;
+}
+.ar-ring-trace {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+  opacity: 0.45;
+}
+
+/* ───────── Figure 2: KL-penalty calibration lab ───────── */
+
+.ar-lab {
+  margin-top: 2px;
+}
+.ar-lab-switch {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--ar-rule);
+}
+.ar-lab-step {
+  display: grid;
+  gap: 3px;
+  margin-top: -1px;
+  padding: 11px 14px 10px 0;
+  border: 0;
+  border-top: 3px solid transparent;
+  background: none;
+  color: var(--ar-ink-2);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 160ms ease-out;
+}
+.ar-lab-step + .ar-lab-step {
+  padding-left: 14px;
+  border-left: 1px solid var(--ar-rule);
+}
+.ar-lab-step:hover {
+  color: var(--ar-ink);
+}
+.ar-lab-step:focus-visible {
+  outline: 2px solid var(--ar-link);
+  outline-offset: -2px;
+}
+.ar-lab-step[data-on="true"] {
+  border-top-color: var(--c);
+}
+.ar-lab-step-n {
+  color: var(--ar-ink-2);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+}
+.ar-lab-step-name {
+  color: var(--ar-ink-2);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  transition: color 160ms ease-out;
+}
+.ar-lab-step[data-on="true"] .ar-lab-step-name {
+  color: var(--ar-ink);
+}
+.ar-lab-step-beta {
+  color: var(--ar-ink-2);
+  font-size: 10.5px;
+}
+
+.ar-lab-metrics {
+  margin: 20px 0 0;
+}
+.ar-lab-metric {
+  display: grid;
+  grid-template-columns: 176px minmax(0, 1fr) 138px;
+  column-gap: 16px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--ar-rule);
+}
+.ar-lab-metric:first-child {
+  border-top: 1px solid var(--ar-rule);
+}
+.ar-lab-metric dt {
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.ar-lab-axis {
+  display: block;
+  color: var(--ar-ink-2);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+.ar-lab-metric dd {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 138px;
+  grid-template-rows: 8px 15px;
+  column-gap: 14px;
+  align-items: center;
+  margin: 0;
+}
+.ar-lab-track {
+  position: relative;
+  grid-area: 1 / 1;
+  display: block;
+  height: 6px;
+  background: var(--ar-track);
+}
+.ar-lab-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  transition:
+    width 460ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms linear;
+}
+.ar-lab-ok {
+  background: var(--ar-ok);
+}
+.ar-lab-fail {
+  background: var(--ar-fail);
+}
+.ar-lab-idle {
+  background: var(--ar-c-base);
+}
+.ar-lab-base {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 0;
+  border-left: 1px dashed var(--ar-ink-2);
+  opacity: 0.55;
+}
+.ar-lab-scale {
+  position: relative;
+  grid-area: 2 / 1;
+  display: block;
+  height: 15px;
+  color: var(--ar-ink-2);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+}
+.ar-lab-scale > span {
+  position: absolute;
+  top: 3px;
+  transform: translateX(-50%);
+}
+.ar-lab-scale > span::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 0;
+  width: 1px;
+  height: 3px;
+  background: var(--ar-ink-2);
+  opacity: 0.4;
+}
+.ar-lab-scale > span:first-child {
+  transform: none;
+}
+.ar-lab-scale > span:first-child::before {
+  left: 0;
+}
+.ar-lab-scale > span:last-child {
+  transform: translateX(-100%);
+}
+.ar-lab-scale > span:last-child::before {
+  left: auto;
+  right: 0;
+}
+.ar-lab-value {
+  grid-area: 1 / 2 / 3 / 3;
+  color: var(--ar-ink);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.ar-lab-metric[data-empty="true"] .ar-lab-value {
+  color: var(--ar-ink-2);
+}
+.ar-lab-readout {
+  display: grid;
+  margin-top: 16px;
+}
+.ar-lab-note {
+  grid-area: 1 / 1;
+  max-width: 720px;
+  margin: 0;
+  color: var(--ar-ink-2);
+  font-family: var(--font-serif);
+  font-size: 15px;
+  line-height: 1.6;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 200ms ease-out;
+}
+.ar-lab-note[data-on="true"] {
+  opacity: 1;
+  visibility: visible;
+}
+.ar-lab-note-k {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--ar-ink);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.ar-lab-legend {
+  max-width: 720px;
+  margin: 14px 0 0;
+  color: var(--ar-ink-2);
+  font-size: 10.5px;
+  line-height: 1.6;
+}
+
+/* ───────── Figure 3: reward-group explorer ───────── */
+
+.ar-rgx-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+  margin-bottom: 12px;
+}
+.ar-seg {
+  display: inline-flex;
+  border: 1px solid var(--ar-rule);
+}
+.ar-seg button {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: var(--ar-ink-2);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 140ms ease-out,
+    background-color 140ms ease-out;
+}
+.ar-seg button + button {
+  border-left: 1px solid var(--ar-rule);
+}
+.ar-seg button:hover {
+  color: var(--ar-ink);
+}
+.ar-seg button[data-on="true"] {
+  background: var(--ar-ink);
+  color: var(--ar-paper);
+}
+.ar-seg button:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 2px solid var(--ar-link);
+  outline-offset: 2px;
+}
+.ar-rgx-eyebrow {
+  fill: var(--ar-ink);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+}
+.ar-rgx-chip-on {
+  fill: var(--ar-ok);
+}
+.ar-rgx-chip-off {
+  fill: none;
+  stroke: var(--ar-ink-2);
+  stroke-width: 0.75;
+  opacity: 0.7;
+}
+.ar-rgx-count {
+  fill: var(--ar-ink-2);
+  font-size: 10px;
+}
+.ar-rgx-bar {
+  transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ar-rgx-bar rect {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  transition:
+    transform 460ms cubic-bezier(0.22, 1, 0.36, 1),
+    fill 200ms linear;
+}
+.ar-rgx-fill {
+  fill: var(--ar-ink-2);
+  opacity: 0.45;
+}
+.ar-rgx-fill-ok {
+  fill: var(--ar-ok);
+}
+.ar-rgx-fill-fail {
+  fill: var(--ar-fail);
+}
+.ar-rgx-mean {
+  transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ar-rgx-mean line {
+  stroke: var(--ar-ink);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+/* Knock the rule out from behind the label instead of moving the label. */
+.ar-rgx-mean text {
+  paint-order: stroke;
+  stroke: var(--ar-plate);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.ar-rgx[data-mode="advantage"] .ar-rgx-mean line {
+  stroke-dasharray: none;
+}
+.ar-rgx-axis {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms linear;
+}
+.ar-rgx-axis[data-on="true"] {
+  opacity: 1;
+}
+.ar-rgx-axis line {
+  stroke: var(--ar-ink-2);
+  stroke-width: 1;
+}
+.ar-rgx-delta {
+  fill: var(--ar-ok);
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.ar-rgx-caption {
+  max-width: 720px;
+  margin: 12px 0 0;
+  color: var(--ar-ink-2);
+  font-size: 10.5px;
+  line-height: 1.6;
+}
+
+/* ───────── Left-gutter section minimap (desktop only) ───────── */
+
+.ar-minimap {
+  display: none;
+}
+
+@media (min-width: 1360px) {
+  .ar-minimap {
+    position: fixed;
+    top: 104px;
+    left: max(12px, calc(50% - 676px));
+    z-index: 20;
+    display: block;
+    width: 132px;
+  }
+  .ar-minimap-k {
+    display: block;
+    color: var(--ar-ink-2);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+  .ar-minimap ol {
+    margin: 10px 0 0;
+    padding: 0;
+    border-top: 1px solid var(--ar-rule);
+    list-style: none;
+  }
+  .ar-minimap li {
+    border-bottom: 1px solid var(--ar-rule);
+  }
+  .ar-minimap a {
+    display: grid;
+    grid-template-columns: 19px minmax(0, 1fr);
+    gap: 6px;
+    /* The 2px rule is reserved in the padding, so the active state is paint-only. */
+    margin-left: -7px;
+    padding: 7px 0 7px 7px;
+    box-shadow: inset 2px 0 0 transparent;
+    color: var(--ar-ink-2);
+    font-size: 10.5px;
+    line-height: 1.35;
+    transition: color 140ms ease-out;
+  }
+  .ar-minimap a[data-active="true"] {
+    box-shadow: inset 2px 0 0 var(--ar-link);
+  }
+  .ar-minimap a:hover {
+    color: var(--ar-ink);
+    text-decoration: none;
+  }
+  .ar-minimap a b {
+    color: var(--ar-ink-2);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+  .ar-minimap a[data-active="true"],
+  .ar-minimap a[data-active="true"] b {
+    color: var(--ar-ink);
+  }
+}
+
+@media print {
+  .ar-minimap {
+    display: none;
+  }
+}
+
+/* ───────── Narrow viewports ───────── */
+
+@media (max-width: 760px) {
+  .ar-lab-switch {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ar-lab-step:nth-child(3) {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .ar-lab-step:nth-child(3),
+  .ar-lab-step:nth-child(4) {
+    border-top-color: var(--ar-rule);
+  }
+  .ar-lab-step:nth-child(3)[data-on="true"],
+  .ar-lab-step:nth-child(4)[data-on="true"] {
+    border-top-color: var(--c);
+  }
+  .ar-lab-metric {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 6px;
+  }
+  .ar-lab-metric dd {
+    grid-template-columns: minmax(0, 1fr) 122px;
+  }
+}
+
+@media (max-width: 620px) {
+  .ar-bar-tools {
+    gap: 10px;
+  }
+  .ar-bar nav {
+    gap: 8px;
+  }
+  .ar-theme {
+    width: 24px;
+    height: 24px;
+  }
+  .ar-lab-step {
+    padding-right: 10px;
+  }
+  .ar-lab-metric dd {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 8px 15px 16px;
+    column-gap: 0;
+  }
+  .ar-lab-value {
+    grid-area: 3 / 1 / 4 / 2;
+    padding-top: 2px;
+    font-size: 10px;
+    text-align: left;
+  }
+  .ar-rgx-controls {
+    gap: 8px 16px;
+  }
+  .ar-seg button {
+    padding: 0 8px;
+    font-size: 10px;
   }
 }
