@@ -196,7 +196,7 @@ function ArticleBody() {
               <div>
                 <dt>Author</dt>
                 <dd>
-                  Nishant Luhera
+                  Nishant Luhera <span className="ar-muted">(Team lead: @nishantkluhera)</span>
                   <div className="ar-muted" style={{ marginTop: 2, fontSize: 11.5 }}>
                     <a href="https://github.com/nishantkluhera" target="_blank" rel="noreferrer">GitHub</a> ·{" "}
                     <a href="https://huggingface.co/nishantluhera" target="_blank" rel="noreferrer">Hugging Face</a> ·{" "}
@@ -662,7 +662,7 @@ function ArticleBody() {
           </Wide>
         </Section>
 
-        <Section id="platforms" n={6} title="Platforms, Reproducibility and Citation">
+        <Section id="platforms" n={6} title="Platforms used, Reproducibility and Citation">
           <Row
             noteId="platforms"
             note={
@@ -673,11 +673,12 @@ function ArticleBody() {
               </>
             }
           >
+            <h3 className="ar-h3">Platforms used</h3>
             <p>
-              The submission runs on five platforms, each with a specific job: the base model, the
-              live safety oracle that supplies the rejected side of every contrastive pair, training
-              compute, API routing, and this publication. Every reported number is backed by one of
-              the 11 verified JSON artifacts.
+              The submission runs on five platforms, each with a specific job — what ran where, how
+              much, and why: the base model, the live safety oracle that supplies the rejected side
+              of every contrastive pair, training compute, API routing, and this publication. Every
+              reported number is backed by one of the 11 verified JSON artifacts.
               <NoteRef
                 n={8}
                 href="#note-platforms"
@@ -723,6 +724,12 @@ function ArticleBody() {
               Factory ({TOTALS.rollouts} IF-RLVR rollouts); Firecrawl acquired live task sources.
               Listed for attribution only — use of a platform does not imply partner endorsement of
               this work.
+            </p>
+            <h3 className="ar-h3">Third-party materials</h3>
+            <p className="ar-eq-where">
+              Built on Meta <code>Muse-Glimmer-30B</code> (Meta model license), White Circle Halo
+              1.3.0 (Halo License; Apache-2.0 for standalone scripts), OpenAI HumanEval-164 (MIT),
+              GSM8K (MIT), Google IFEval (Apache-2.0), GPQA Diamond, and vLLM 1.3.0 (Apache-2.0).
             </p>
             <h3 className="ar-h3">Reproduce</h3>
             <div className="ar-code">
