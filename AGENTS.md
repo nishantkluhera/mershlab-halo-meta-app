@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Publication app
+- Charts are hand-built SVG in src/components/pub/Charts.tsx (not Recharts) so label positions are fixed per model and never overlap.
+- All publication numbers live in src/components/pub/data.ts; both routes read from it so / and /details never disagree.
