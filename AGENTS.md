@@ -32,3 +32,4 @@ use the editor.
 ## Publication app
 - Charts are hand-built SVG in src/components/pub/Charts.tsx (not Recharts) so label positions are fixed per model and never overlap.
 - All publication numbers live in src/components/pub/data.ts; both routes read from it so / and /details never disagree.
+- Use the shared FigurePlate wrapper for publication charts and data tables, keeping captions and framing consistent without altering SVG geometry or data.

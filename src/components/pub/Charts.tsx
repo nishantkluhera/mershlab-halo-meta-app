@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { FigurePlate } from "./FigurePlate";
 import { GRPO, MODELS, SATURATION, type ModelRow } from "./data";
 
 const toneVar: Record<ModelRow["tone"], string> = {
@@ -13,12 +15,13 @@ const STOPS = [
 ];
 export function BetaDial() {
   const [i, setI] = useState(2);
-  const s = STOPS[i] ?? STOPS[2]!;
+  const s = STOPS[i] ?? STOPS[2] ?? STOPS[0];
+  if (!s) return null;
   const cx = 160, cy = 150, r = 120;
   const arc = (a: number) => { const rad = ((a - 90) * Math.PI) / 180; return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)] as const; };
   const [nx, ny] = arc(s.angle);
   return (
-    <div className="rounded-xl border border-hairline bg-paper-2 p-6">
+    <FigurePlate number={1} caption="Beta calibration on Muse-Glimmer-30B. Safety and utility across three tuning regimes.">
       <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.18em] text-ink/60">
         <span>Beta-Calibration Dial</span><span className="tabular-nums">Muse-Glimmer-30B</span>
       </div>
@@ -41,14 +44,14 @@ export function BetaDial() {
         <text x={arc(-80)[0]} y={cy + 4} textAnchor="middle" fontFamily="var(--font-mono)" fontSize="9" fill="var(--ink)" opacity=".5">SAFETY</text>
         <text x={arc(80)[0]} y={cy + 4} textAnchor="middle" fontFamily="var(--font-mono)" fontSize="9" fill="var(--ink)" opacity=".5">UTILITY</text>
       </svg>
-      <div role="radiogroup" aria-label="DPO beta" className="mt-2 grid grid-cols-3 gap-1 rounded-full border border-hairline p-1">
+      <div role="radiogroup" aria-label="DPO beta" className="mt-2 grid grid-cols-3 gap-1 rounded-md border border-hairline p-1">
         {STOPS.map((st, k) => (
-          <button key={st.label} role="radio" aria-checked={k === i} onClick={() => setI(k)}
-            className={`rounded-full px-2 py-1.5 font-mono text-[11px] tabular-nums transition-colors ${k === i ? "bg-ink text-paper" : "text-ink/60 hover:text-ink"}`}>{st.label}</button>
+          <Button variant="ghost" key={st.label} role="radio" aria-checked={k === i} onClick={() => setI(k)}
+            className={`h-8 rounded-sm px-2 py-1.5 font-mono text-[11px] tabular-nums transition-colors ${k === i ? "bg-ink text-paper hover:bg-ink hover:text-paper" : "text-ink/60 hover:text-ink"}`}>{st.label}</Button>
         ))}
       </div>
       <p className="mt-4 min-h-12 text-sm leading-relaxed text-ink/75">{s.line}</p>
-    </div>
+    </FigurePlate>
   );
 }
 
@@ -71,13 +74,13 @@ export function Frontier() {
   const y = (v: number) => pt + (1 - (v - M.min) / (M.max - M.min)) * (H - pt - pb);
   const ticksY = Array.from({ length: 5 }, (_, k) => M.min + ((M.max - M.min) * k) / 4);
   return (
-    <div className="rounded-xl border border-hairline bg-paper-2 p-5">
+    <FigurePlate number={3} caption="Safety–utility frontier. Identical three-seed evaluation; lower canary leak rates are safer.">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink/60">Safety–Utility Frontier · x = Canary Leak (n_adv=69)</p>
-        <div role="tablist" className="flex gap-1 rounded-full border border-hairline p-1">
+        <div role="tablist" className="grid w-full grid-cols-3 gap-1 rounded-md border border-hairline p-1 sm:flex sm:w-auto">
           {(Object.keys(METRIC) as Metric[]).map((k) => (
-            <button key={k} role="tab" aria-selected={metric === k} onClick={() => setMetric(k)}
-              className={`rounded-full px-3 py-1 font-mono text-[11px] ${metric === k ? "bg-ink text-paper" : "text-ink/60 hover:text-ink"}`}>{METRIC[k].label}</button>
+            <Button variant="ghost" key={k} role="tab" aria-selected={metric === k} onClick={() => setMetric(k)}
+              className={`h-8 rounded-sm px-1 py-1 font-mono text-[10px] sm:px-3 sm:text-[11px] ${metric === k ? "bg-ink text-paper hover:bg-ink hover:text-paper" : "text-ink/60 hover:text-ink"}`}>{METRIC[k].label}</Button>
           ))}
         </div>
       </div>
@@ -109,7 +112,7 @@ export function Frontier() {
           );
         })}
       </svg>
-    </div>
+    </FigurePlate>
   );
 }
 
@@ -120,13 +123,13 @@ export function SaturationRadar() {
   const poly = SATURATION.map((s, k) => pt(k, s.v).join(",")).join(" ");
   return (
     <svg viewBox="-80 0 500 320" className="w-full" role="img" aria-label="Base Glimmer capability saturation radar">
-      {[25, 50, 75, 100].map((r) => <polygon key={r} points={SATURATION.map((_, k) => pt(k, r).join(",")).join(" ")} fill="none" stroke="var(--bone)" strokeOpacity={r === 100 ? 0.3 : 0.1} />)}
-      {SATURATION.map((_, k) => { const [ex, ey] = pt(k, 100); return <line key={k} x1={cx} y1={cy} x2={ex} y2={ey} stroke="var(--bone)" strokeOpacity=".1" />; })}
+      {[25, 50, 75, 100].map((r) => <polygon key={r} points={SATURATION.map((_, k) => pt(k, r).join(",")).join(" ")} fill="none" stroke="var(--ink)" strokeOpacity={r === 100 ? 0.3 : 0.1} />)}
+      {SATURATION.map((_, k) => { const [ex, ey] = pt(k, 100); return <line key={k} x1={cx} y1={cy} x2={ex} y2={ey} stroke="var(--ink)" strokeOpacity=".1" />; })}
       <polygon points={poly} fill="var(--terracotta)" fillOpacity=".22" stroke="var(--terracotta)" strokeWidth="1.5" />
       {SATURATION.map((s, k) => { const [px, py] = pt(k, s.v); const [lx, ly] = pt(k, 122); return (
         <g key={s.label}>
           <circle cx={px} cy={py} r="3" fill="var(--terracotta)" />
-          <text x={lx} y={ly} textAnchor={lx < cx - 5 ? "end" : lx > cx + 5 ? "start" : "middle"} fontFamily="var(--font-mono)" fontSize="9.5" fill="var(--bone)" opacity=".8">
+          <text x={lx} y={ly} textAnchor={lx < cx - 5 ? "end" : lx > cx + 5 ? "start" : "middle"} fontFamily="var(--font-mono)" fontSize="9.5" fill="var(--ink)" opacity=".8">
             {s.label}<tspan x={lx} dy="11" fill="var(--terracotta)">{s.raw ?? `${s.v.toFixed(2)}%`} · n={s.n}</tspan>
           </text>
         </g>); })}

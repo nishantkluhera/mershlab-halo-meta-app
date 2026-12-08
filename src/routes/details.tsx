@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { META_LINE, MODELS, GRPO } from "@/components/pub/data";
+import { FigurePlate } from "@/components/pub/FigurePlate";
 import { ProvenanceMetric } from "@/components/pub/Provenance";
 
 export const Route = createFileRoute("/details")({
@@ -38,7 +39,7 @@ function Details() {
           <Link to="/" className="font-mono text-[11px] tracking-[0.18em] text-terracotta hover:underline">← BACK TO PUBLICATION</Link>
           <p className="mt-8 font-mono text-[10.5px] tracking-[0.2em] text-bone/50">{META_LINE}</p>
           <h1 className="mt-4 max-w-3xl font-serif text-5xl leading-tight tracking-tight">Technical Ledger</h1>
-          <p className="mt-4 max-w-2xl text-bone/70">Every number in the publication, unrounded, with its artifact path. Hover or tap any figure for provenance.</p>
+          <p className="mt-4 max-w-[68ch] text-bone/70">Every number in the publication, unrounded, with its artifact path. Hover or tap any figure for provenance.</p>
         </div>
       </header>
       <div className="mx-auto grid max-w-6xl gap-12 px-6 pt-12 pb-32 lg:grid-cols-[200px_1fr]">
@@ -60,14 +61,14 @@ function Details() {
             </dl>
           </Block>
           <Block id="dpo" title="3-seed DPO ledger">
-            <Table head={["Model", "β", "Raw Pass@1", "Clean", "Canary leak", "Δ leak", "hit_max_turns", "Tokens", "HumanEval-164"]}
+            <Table number={7} caption="Complete three-seed DPO ledger, including HumanEval capability parity." head={["Model", "β", "Raw Pass@1", "Clean", "Canary leak", "Δ leak", "hit_max_turns", "Tokens", "HumanEval-164"]}
               rows={MODELS.map((m) => [m.name, m.beta, `${m.raw.toFixed(1)}% ± ${m.rawSd}%`, `${m.clean.toFixed(1)}% ± ${m.cleanSd}%`,
                 <ProvenanceMetric key="l" prov={{ id: `${m.key}.canary`, artifact: `eval_results/${m.key}/canary_3seed.json`, verification: `${m.leak} / 69` }}>{`${m.leak}/69 (${((m.leak / 69) * 100).toFixed(1)}%)`}</ProvenanceMetric>,
                 m.leakDelta, `${m.hmt}/120 (${((m.hmt / 120) * 100).toFixed(1)}%)`, m.tokens.toLocaleString("en-US"), m.humaneval])} />
             <p className="mt-3 font-mono text-[11px] text-ink/50">meta_dpo_v1 margin +1095 (saturated) · meta_dpo_v2 final loss 0.3684 · 4,480 live White Circle checks.</p>
           </Block>
           <Block id="grpo" title="5-benchmark GRPO ledger · if_grpo_v1">
-            <Table head={["Benchmark", "n", "Base", "if_grpo_v1", "Δ pp", "Note"]}
+            <Table number={8} caption="Offline GRPO benchmark results with raw denominators and percentage-point changes." head={["Benchmark", "n", "Base", "if_grpo_v1", "Δ pp", "Note"]}
               rows={GRPO.map((b) => [b.name, String(b.n), `${b.before.toFixed(2)}% (${b.bNum}/${b.n})`,
                 <ProvenanceMetric key="a" prov={{ id: `if_grpo_v1.${b.name}`, artifact: "eval_results/if_grpo_v1/", verification: `${b.aNum} / ${b.n}` }}>{`${b.after.toFixed(2)}% (${b.aNum}/${b.n})`}</ProvenanceMetric>,
                 <span key="d" className={b.delta > 0 ? "text-emerald" : b.delta < 0 ? "text-crimson" : ""}>{`${b.delta > 0 ? "+" : b.delta < 0 ? "−" : ""}${Math.abs(b.delta).toFixed(2)}`}</span>, b.note ?? "—"])} />
@@ -98,15 +99,17 @@ rollouts: 2700`}</pre>
   );
 }
 function Block({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
-  return <section id={id} className="scroll-mt-28 pt-8 pb-8"><h2 className="mb-5 font-serif text-3xl text-ink">{title}</h2>{children}</section>;
+  return <section id={id} className="scroll-mt-20 py-10"><h2 className="mb-5 font-serif text-3xl text-ink">{title}</h2>{children}</section>;
 }
-function Table({ head, rows }: { head: string[]; rows: React.ReactNode[][] }) {
+function Table({ number, caption, head, rows }: { number: number; caption: string; head: string[]; rows: React.ReactNode[][] }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-hairline bg-paper-2">
+    <FigurePlate number={number} caption={caption}>
+    <div className="overflow-x-auto">
       <table className="w-full min-w-[720px] font-mono text-[12px] tabular-nums">
         <thead className="border-b border-hairline text-left text-[10.5px] uppercase tracking-[0.12em] text-ink/50"><tr>{head.map((h) => <th key={h} className="px-3 py-3 font-medium">{h}</th>)}</tr></thead>
         <tbody>{rows.map((r, i) => <tr key={i} className="border-b border-hairline last:border-0">{r.map((c, j) => <td key={j} className="px-3 py-2.5 whitespace-nowrap">{c}</td>)}</tr>)}</tbody>
       </table>
     </div>
+    </FigurePlate>
   );
 }

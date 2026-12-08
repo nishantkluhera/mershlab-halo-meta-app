@@ -68,6 +68,7 @@
   --color-obsidian: var(--obsidian);
   --color-obsidian-2: var(--obsidian-2);
   --color-ink: var(--ink);
+  --color-stone: var(--stone);
   --color-terracotta: var(--terracotta);
   --color-emerald: var(--emerald);
   --color-crimson: var(--crimson);
@@ -89,12 +90,13 @@
   --radius: 0.5rem;
   --paper: oklch(0.982 0.005 85);
   --paper-2: oklch(1 0 0);
-  --hairline: oklch(0.912 0.009 80);
+  --hairline: color-mix(in oklab, var(--ink) 10%, transparent);
   --obsidian: oklch(0.155 0.006 270);
   --obsidian-2: oklch(0.185 0.009 265);
-  --ink: oklch(0.21 0.006 285);
+  --ink: oklch(0.178 0 0);
+  --stone: oklch(0.444 0.011 73.639);
   --bone: oklch(0.94 0.01 85);
-  --terracotta: oklch(0.553 0.175 40);
+  --terracotta: oklch(0.555 0.163 48.998);
   --emerald: oklch(0.527 0.137 150);
   --crimson: oklch(0.505 0.19 27);
   --background: oklch(1 0 0);
@@ -195,3 +197,8 @@ html { scroll-behavior: smooth; }
         conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--s) 51% repeat-x;
 }
 @keyframes dash { to { stroke-dashoffset: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

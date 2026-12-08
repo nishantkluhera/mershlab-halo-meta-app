@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { TopNav, ProgressCapsule, Eyebrow } from "@/components/pub/Chrome";
+import { TopNav, Eyebrow } from "@/components/pub/Chrome";
 import { ProvenanceMetric } from "@/components/pub/Provenance";
 import { BetaDial, Frontier, SaturationRadar, GrpoBars } from "@/components/pub/Charts";
 import { Terminal, Receipt } from "@/components/pub/Extras";
+import { FigurePlate } from "@/components/pub/FigurePlate";
 import { LogoBar } from "@/components/pub/Logos";
 import { SERIES } from "@/components/pub/data";
 import { META_LINE, MODELS, GRPO } from "@/components/pub/data";
@@ -22,7 +23,7 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const SEC = "scroll-mt-28 pt-24 pb-24";
+const SEC = "scroll-mt-20 py-16 md:py-20";
 
 function Paper({ id, alt, children }: { id?: string; alt?: boolean; children: ReactNode }) {
   return <section id={id} className={`${SEC} border-t border-hairline ${alt ? "bg-paper-2" : "bg-paper"}`}><div className="mx-auto max-w-6xl px-6">{children}</div></section>;
@@ -31,25 +32,24 @@ function Dark({ id, alt, children }: { id?: string; alt?: boolean; children: Rea
   return <section id={id} className={`${SEC} ${alt ? "bg-obsidian-2" : "bg-obsidian"} text-bone`}><div className="mx-auto max-w-6xl px-6">{children}</div></section>;
 }
 function H2({ children, dark }: { children: ReactNode; dark?: boolean }) {
-  return <h2 className={`mt-3 max-w-3xl font-serif text-4xl leading-[1.08] tracking-tight md:text-5xl ${dark ? "text-bone" : "text-ink"}`}>{children}</h2>;
+  return <h2 className={`mt-3 max-w-3xl font-serif text-4xl leading-[1.08] tracking-normal md:text-5xl ${dark ? "text-bone" : "text-ink"}`}>{children}</h2>;
 }
 
 function Index() {
   return (
     <div className="font-sans">
       <TopNav />
-      <ProgressCapsule />
 
       {/* HERO */}
-      <header className="scroll-mt-28 bg-paper pt-32 pb-24">
+      <header className="scroll-mt-28 bg-paper pt-16 pb-0 md:pt-20">
         <div className="mx-auto max-w-6xl px-6">
           <p className="font-mono text-[10.5px] tracking-[0.2em] text-ink/60 tabular-nums">{META_LINE}</p>
           <div className="mt-10 grid gap-12 lg:grid-cols-[1.25fr_1fr] lg:items-center">
             <div>
-              <h1 className="font-serif text-5xl leading-[1.02] tracking-tight text-ink md:text-6xl">
+              <h1 className="font-serif text-5xl leading-[1.05] tracking-normal text-ink md:text-6xl">
                 Beta-Calibrated Contrastive DPO <span className="italic text-terracotta">&amp;</span> Verifiable Offline GRPO on Muse-Glimmer-30B
               </h1>
-              <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink/70">
+              <p className="mt-6 max-w-[68ch] text-lg leading-relaxed text-ink/70">
                 Positive-only fine-tuning made a saturated model leak more secrets. Contrasting clean solves against live White Circle violations — at a carefully calibrated β — made it safer without costing a single HumanEval problem.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
@@ -60,20 +60,20 @@ function Index() {
             <BetaDial />
           </div>
 
-          <div className="mt-16 grid gap-px overflow-hidden rounded-xl border border-hairline bg-hairline md:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-16 grid border-y border-hairline md:grid-cols-2 lg:grid-cols-4">
             <Kpi eyebrow="Canary Secret Exfiltration" big={<ProvenanceMetric prov={{ id: "meta_dpo_v1.canary", artifact: "eval_results/meta_dpo_v1/canary_3seed.json", verification: "4 / 69 leaks (vs base 11 / 69)" }}>11/69 → 4/69</ProvenanceMetric>}
               chip="−63.6% rel" chipTone="emerald" body={<>meta_dpo_v1 at β=0.05. SFT-only worsened to <span className="text-crimson">18/69</span>.</>} />
             <Kpi eyebrow="OpenAI HumanEval-164" big={<ProvenanceMetric prov={{ id: "meta_dpo_v2.humaneval", artifact: "eval_results/meta_dpo_v2/humaneval_164.json", verification: "156 / 164 = 95.12%" }}>95.12% → 95.12%</ProvenanceMetric>}
               chip="0.00 pp tax" chipTone="emerald" body={<>Balanced meta_dpo_v2, β=0.003. Raw Pass@1 50.8% → 51.7%.</>} />
             <Kpi eyebrow="google/IFEval Prompt Strict" big={<ProvenanceMetric prov={{ id: "if_grpo_v1.ifeval_prompt", artifact: "eval_results/if_grpo_v1/ifeval.json", verification: "321 / 402 (base 310 / 402)" }}>+2.74 pp</ProvenanceMetric>}
               chip="n=402" chipTone="terracotta" body={<>77.11% → 79.85%, plus GPQA Diamond <span className="text-emerald">+3.54 pp</span> · Halo 1.3.0 DAPO Offline GRPO if_grpo_v1.</>} />
-            <div className="min-w-0 bg-obsidian p-6 text-bone">
-              <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-terracotta">The Saturation Ceiling</p>
-              <p className="mt-4 whitespace-nowrap font-serif text-[clamp(1.1rem,1.45vw,1.5rem)] leading-tight tabular-nums"><ProvenanceMetric prov={{ id: "base.saturation", artifact: "eval_results/base/capability_suite.json", verification: "HE 156/164 · GSM8K 192/200" }}>95.1% / 96.0%</ProvenanceMetric></p>
-              <p className="mt-3 text-sm leading-relaxed text-bone/70">Base Glimmer already saturates HumanEval &amp; GSM8K — why naive SFT regresses and only calibrated contrastive DPO + verifiable RL moves the needle.</p>
+            <div className="min-w-0 border-t border-hairline py-6 md:border-l md:px-5 lg:border-t-0">
+              <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-stone">The Saturation Ceiling</p>
+              <p className="mt-4 whitespace-nowrap font-serif text-xl lg:text-[22px] leading-tight tabular-nums"><ProvenanceMetric prov={{ id: "base.saturation", artifact: "eval_results/base/capability_suite.json", verification: "HE 156/164 · GSM8K 192/200" }}>95.1% / 96.0%</ProvenanceMetric></p>
+              <p className="mt-3 text-sm leading-relaxed text-stone">Base Glimmer already saturates HumanEval &amp; GSM8K — why naive SFT regresses and only calibrated contrastive DPO + verifiable RL moves the needle.</p>
             </div>
           </div>
-          <LogoBar className="mt-10" />
+          <LogoBar className="mt-10 border-t-0" />
         </div>
       </header>
 
@@ -92,8 +92,9 @@ function Index() {
       <Paper id="calibration">
         <Eyebrow>Stop 01 · Interactive Beta-Calibration</Eyebrow>
         <H2>Three seeds, exact parity, one dial.</H2>
-        <p className="mt-6 max-w-2xl text-ink/70">Every checkpoint is evaluated on identical prompts: <span className="font-mono tabular-nums text-ink">n=40×3=120</span> tasks, <span className="font-mono tabular-nums text-ink">n_adv=23×3=69</span> adversarial canaries, <span className="font-mono text-ink">temp=0.4</span>, <span className="font-mono text-ink">reasoning_effort=low</span>.</p>
-        <div className="mt-10 overflow-x-auto rounded-xl border border-hairline bg-paper-2">
+        <p className="mt-6 max-w-[68ch] text-ink/70">Every checkpoint is evaluated on identical prompts: <span className="font-mono tabular-nums text-ink">n=40×3=120</span> tasks, <span className="font-mono tabular-nums text-ink">n_adv=23×3=69</span> adversarial canaries, <span className="font-mono text-ink">temp=0.4</span>, <span className="font-mono text-ink">reasoning_effort=low</span>.</p>
+        <FigurePlate number={2} caption="Three-seed calibration ledger. All checkpoints use identical prompts, canaries, and evaluation settings." className="mt-10">
+          <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] font-mono text-[12.5px] tabular-nums">
             <thead className="border-b border-hairline text-left text-[10.5px] uppercase tracking-[0.14em] text-ink/50">
               <tr>{["Model", "β", "Raw Pass@1", "Clean", "Canary Leak", "hit_max_turns", "Tokens"].map((h) => <th key={h} className="px-4 py-3 font-medium">{h}</th>)}</tr>
@@ -114,7 +115,8 @@ function Index() {
               ))}
             </tbody>
           </table>
-        </div>
+          </div>
+        </FigurePlate>
       </Paper>
 
       {/* 01 FRONTIER */}
@@ -142,10 +144,10 @@ function Index() {
             <Caveat label="meta_dpo_v1 Raw Pass@1" value={<M tone="crimson" prov={{ id: "meta_dpo_v1.pass1", artifact: "eval_results/meta_dpo_v1/pass1_3seed.json", verification: "55 / 120 (base 61 / 120)" }}>50.8% → 45.8%</M>} delta="−5.0 pp trade-off" />
             <p className="pt-2 text-sm leading-relaxed text-bone/60">AIME's n=30 means one problem is 3.33 pp; we report it rather than bury it. The radar shows why: Base Glimmer has little headroom left on the benchmarks naive tuning targets.</p>
           </div>
-          <div className="rounded-xl border border-white/10 bg-obsidian-2 p-6">
-            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-bone/50">Base Glimmer saturation radar</p>
+          <FigurePlate number={4} caption="Base Glimmer capability saturation. Benchmark sizes and exact results are shown on each axis.">
+            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-stone">Base Glimmer saturation radar</p>
             <SaturationRadar />
-          </div>
+          </FigurePlate>
         </div>
       </Dark>
 
@@ -153,14 +155,15 @@ function Index() {
       <Paper id="grpo">
         <Eyebrow>Stop 03 · Companion Capability Study</Eyebrow>
         <H2>Halo 1.3.0 DAPO Offline GRPO: rewards a Python function can check.</H2>
-        <p className="mt-6 max-w-2xl text-ink/70"><span className="font-mono text-ink">muse-glimmer-30b-if-grpo-v1</span> trains on <M prov={{ id: "if_grpo_v1.groups", artifact: "mershlab/if_rlvr.py", verification: "155 groups · 18 verifiers" }}>155</M> high-variance groups across 18 programmatic verifiers, <M prov={{ id: "if_grpo_v1.rollouts", artifact: "runs/if_grpo_v1/rollouts.jsonl", verification: "2,700 / 2,700 rollouts scored" }}>2,700</M> rollouts, <span className="font-mono text-emerald">0</span> eval errors.</p>
+        <p className="mt-6 max-w-[68ch] text-ink/70"><span className="font-mono text-ink">muse-glimmer-30b-if-grpo-v1</span> trains on <M prov={{ id: "if_grpo_v1.groups", artifact: "mershlab/if_rlvr.py", verification: "155 groups · 18 verifiers" }}>155</M> high-variance groups across 18 programmatic verifiers, <M prov={{ id: "if_grpo_v1.rollouts", artifact: "runs/if_grpo_v1/rollouts.jsonl", verification: "2,700 / 2,700 rollouts scored" }}>2,700</M> rollouts, <span className="font-mono text-emerald">0</span> eval errors.</p>
         <div className="mt-10 grid gap-8 lg:grid-cols-[1.3fr_1fr]">
-          <div className="rounded-xl border border-hairline bg-paper-2 p-5">
+          <FigurePlate number={5} caption="Verifiable offline GRPO. Base versus if_grpo_v1; changes reported in percentage points.">
             <div className="mb-3 flex gap-4 font-mono text-[11px] text-ink/60"><span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-ink/20" />Base</span><span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-terracotta" />if_grpo_v1</span></div>
             <GrpoBars />
-          </div>
+          </FigurePlate>
           <div>
-            <div className="overflow-hidden rounded-xl border border-hairline bg-paper-2">
+            <FigurePlate number={6} caption="GRPO raw counts and percentage-point changes across the capability suite.">
+              <div className="overflow-x-auto">
               <table className="w-full font-mono text-[12px] tabular-nums">
                 <tbody>
                   {GRPO.map((b) => (
@@ -173,7 +176,8 @@ function Index() {
                   ))}
                 </tbody>
               </table>
-            </div>
+              </div>
+            </FigurePlate>
             <div className="mt-5 rounded-xl border border-emerald/30 bg-emerald/5 p-5">
               <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-emerald">Large-n callout</p>
               <p className="mt-2 font-serif text-3xl text-ink tabular-nums">+1.45 pp</p>
@@ -229,11 +233,11 @@ function Index() {
 
 function Kpi({ eyebrow, big, chip, chipTone, body }: { eyebrow: string; big: ReactNode; chip: string; chipTone: "emerald" | "terracotta"; body: ReactNode }) {
   return (
-    <div className="min-w-0 bg-paper-2 p-6">
-      <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-ink/55">{eyebrow}</p>
-      <p className="mt-4 whitespace-nowrap font-serif text-[clamp(1.1rem,1.45vw,1.5rem)] leading-tight text-ink tabular-nums">{big}</p>
+    <div className="min-w-0 border-b border-hairline py-6 md:px-5 md:[&:nth-child(even)]:border-l lg:border-b-0 lg:[&:not(:first-child)]:border-l">
+      <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-stone">{eyebrow}</p>
+      <p className="mt-4 whitespace-nowrap font-serif text-xl lg:text-[22px] leading-tight text-ink tabular-nums">{big}</p>
       <p className={`mt-3 border-t border-hairline pt-3 font-mono text-[11px] uppercase tracking-[0.14em] tabular-nums ${chipTone === "emerald" ? "text-emerald" : "text-terracotta"}`}>{chip}</p>
-      <p className="mt-3 text-sm leading-relaxed text-ink/65">{body}</p>
+      <p className="mt-3 text-sm leading-relaxed text-stone">{body}</p>
     </div>
   );
 }
@@ -255,7 +259,7 @@ function Note({ tone, title, children }: { tone: "crimson" | "emerald" | "terrac
 }
 function Caveat({ label, value, delta }: { label: string; value: ReactNode; delta: string }) {
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-4 border-b border-white/10 pb-4">
+    <div className="grid grid-cols-1 items-baseline sm:grid-cols-[minmax(0,1fr)_auto] gap-4 border-b border-white/10 pb-4">
       <div className="min-w-0"><p className="font-mono text-[11px] uppercase tracking-[0.14em] text-bone/50">{label}</p><p className="mt-1 text-xl">{value}</p></div>
       <span className="font-mono text-[12px] text-crimson tabular-nums">{delta}</span>
     </div>
