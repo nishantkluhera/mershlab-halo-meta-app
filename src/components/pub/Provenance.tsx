@@ -16,7 +16,7 @@ export function ProvenanceMetric({ children, prov, className = "" }: { children:
       onMouseEnter={() => setOpen(true)} onMouseLeave={() => !pinned && setOpen(false)}>
       <button type="button" aria-expanded={open} aria-label={`Provenance for ${prov.id}`}
         onClick={() => { setPinned(!pinned); setOpen(!pinned); }}
-        className="cursor-help border-b border-dotted border-current/40 text-left tabular-nums focus-visible:outline-2 focus-visible:outline-terracotta">
+        className="cursor-help text-left transition-colors hover:text-terracotta tabular-nums focus-visible:outline-2 focus-visible:outline-terracotta">
         {children}
       </button>
       {open && (

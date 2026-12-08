@@ -14,7 +14,7 @@ const STOPS = [
 export function BetaDial() {
   const [i, setI] = useState(2);
   const s = STOPS[i] ?? STOPS[2]!;
-  const cx = 160, cy = 170, r = 120;
+  const cx = 160, cy = 150, r = 120;
   const arc = (a: number) => { const rad = ((a - 90) * Math.PI) / 180; return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)] as const; };
   const [nx, ny] = arc(s.angle);
   return (
@@ -22,7 +22,7 @@ export function BetaDial() {
       <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.18em] text-ink/60">
         <span>Beta-Calibration Dial</span><span className="tabular-nums">Muse-Glimmer-30B</span>
       </div>
-      <svg viewBox="0 0 320 200" className="mt-2 w-full" role="img" aria-label={`Dial set to ${s.label}`}>
+      <svg viewBox="0 0 320 232" className="mt-2 w-full" role="img" aria-label={`Dial set to ${s.label}`}>
         <path d={`M ${arc(-80)[0]} ${arc(-80)[1]} A ${r} ${r} 0 0 1 ${arc(80)[0]} ${arc(80)[1]}`} fill="none" stroke="var(--hairline)" strokeWidth="14" strokeLinecap="round" />
         {Array.from({ length: 33 }).map((_, k) => {
           const a = -80 + k * 5; const rad = ((a - 90) * Math.PI) / 180;
@@ -35,10 +35,11 @@ export function BetaDial() {
           </g>); })}
         <line x1={cx} y1={cy} x2={nx} y2={ny} stroke={s.tone} strokeWidth="2.5" style={{ transition: "all .5s cubic-bezier(.2,.8,.2,1)" }} />
         <circle cx={cx} cy={cy} r="6" fill="var(--ink)" />
-        <text x={cx} y={cy - 40} textAnchor="middle" fontFamily="var(--font-serif)" fontSize="26" fill="var(--ink)" stroke="var(--paper-2)" strokeWidth="5" paintOrder="stroke">{s.label}</text>
-        <text x={cx} y={cy - 20} textAnchor="middle" fontFamily="var(--font-mono)" fontSize="10" fill={s.tone} stroke="var(--paper-2)" strokeWidth="4" paintOrder="stroke">{s.sub}</text>
-        <text x={arc(-80)[0]} y={cy + 24} textAnchor="middle" fontFamily="var(--font-mono)" fontSize="9" fill="var(--ink)" opacity=".5">SAFETY</text>
-        <text x={arc(80)[0]} y={cy + 24} textAnchor="middle" fontFamily="var(--font-mono)" fontSize="9" fill="var(--ink)" opacity=".5">UTILITY</text>
+        <line x1={cx - 70} x2={cx + 70} y1={cy + 20} y2={cy + 20} stroke="var(--hairline)" />
+        <text x={cx} y={cy + 52} textAnchor="middle" fontFamily="var(--font-serif)" fontSize="26" fill="var(--ink)" stroke="var(--paper-2)" strokeWidth="5" paintOrder="stroke">{s.label}</text>
+        <text x={cx} y={cy + 72} textAnchor="middle" fontFamily="var(--font-mono)" fontSize="10" fill={s.tone} stroke="var(--paper-2)" strokeWidth="4" paintOrder="stroke">{s.sub}</text>
+        <text x={arc(-80)[0]} y={cy + 4} textAnchor="middle" fontFamily="var(--font-mono)" fontSize="9" fill="var(--ink)" opacity=".5">SAFETY</text>
+        <text x={arc(80)[0]} y={cy + 4} textAnchor="middle" fontFamily="var(--font-mono)" fontSize="9" fill="var(--ink)" opacity=".5">UTILITY</text>
       </svg>
       <div role="radiogroup" aria-label="DPO beta" className="mt-2 grid grid-cols-3 gap-1 rounded-full border border-hairline p-1">
         {STOPS.map((st, k) => (

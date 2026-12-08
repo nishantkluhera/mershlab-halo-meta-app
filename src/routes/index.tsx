@@ -4,6 +4,7 @@ import { TopNav, ProgressCapsule, Eyebrow } from "@/components/pub/Chrome";
 import { ProvenanceMetric } from "@/components/pub/Provenance";
 import { BetaDial, Frontier, SaturationRadar, GrpoBars } from "@/components/pub/Charts";
 import { Terminal, Receipt } from "@/components/pub/Extras";
+import { LogoBar } from "@/components/pub/Logos";
 import { SERIES } from "@/components/pub/data";
 import { META_LINE, MODELS, GRPO } from "@/components/pub/data";
 
@@ -68,10 +69,11 @@ function Index() {
               chip="n=402" chipTone="terracotta" body={<>77.11% → 79.85%, plus GPQA Diamond <span className="text-emerald">+3.54 pp</span> · Halo 1.3.0 DAPO Offline GRPO if_grpo_v1.</>} />
             <div className="bg-obsidian p-6 text-bone">
               <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-terracotta">The Saturation Ceiling</p>
-              <p className="mt-4 font-serif text-4xl tabular-nums"><ProvenanceMetric prov={{ id: "base.saturation", artifact: "eval_results/base/capability_suite.json", verification: "HE 156/164 · GSM8K 192/200" }}>95.1% / 96.0%</ProvenanceMetric></p>
+              <p className="mt-4 whitespace-nowrap font-serif text-[clamp(1.5rem,1.9vw,2.25rem)] leading-tight tabular-nums"><ProvenanceMetric prov={{ id: "base.saturation", artifact: "eval_results/base/capability_suite.json", verification: "HE 156/164 · GSM8K 192/200" }}>95.1% / 96.0%</ProvenanceMetric></p>
               <p className="mt-3 text-sm leading-relaxed text-bone/70">Base Glimmer already saturates HumanEval &amp; GSM8K — why naive SFT regresses and only calibrated contrastive DPO + verifiable RL moves the needle.</p>
             </div>
           </div>
+          <LogoBar className="mt-10" />
         </div>
       </header>
 
@@ -200,6 +202,7 @@ function Index() {
           <Bento name="Nebius Token Factory" role="Inference" body="High-throughput rollout generation." stat="2,700 rollouts" />
           <Bento name="Lovable" role="Publication" body="This scrollytelling report and ledger." stat="you are here" />
         </div>
+        <LogoBar className="mt-12" />
       </Paper>
 
       <footer className="border-t border-hairline bg-paper pt-16 pb-32">
@@ -228,8 +231,8 @@ function Kpi({ eyebrow, big, chip, chipTone, body }: { eyebrow: string; big: Rea
   return (
     <div className="bg-paper-2 p-6">
       <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-ink/55">{eyebrow}</p>
-      <p className="mt-4 font-serif text-4xl text-ink tabular-nums">{big}</p>
-      <span className={`mt-3 inline-block rounded-full px-2 py-0.5 font-mono text-[11px] ${chipTone === "emerald" ? "bg-emerald/10 text-emerald" : "bg-terracotta/10 text-terracotta"}`}>{chip}</span>
+      <p className="mt-4 whitespace-nowrap font-serif text-[clamp(1.5rem,1.9vw,2.25rem)] leading-tight text-ink tabular-nums">{big}</p>
+      <p className={`mt-3 border-t border-hairline pt-3 font-mono text-[11px] uppercase tracking-[0.14em] tabular-nums ${chipTone === "emerald" ? "text-emerald" : "text-terracotta"}`}>{chip}</p>
       <p className="mt-3 text-sm leading-relaxed text-ink/65">{body}</p>
     </div>
   );
