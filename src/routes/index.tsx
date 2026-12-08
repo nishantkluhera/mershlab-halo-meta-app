@@ -67,9 +67,9 @@ function Index() {
               chip="0.00 pp tax" chipTone="emerald" body={<>Balanced meta_dpo_v2, β=0.003. Raw Pass@1 50.8% → 51.7%.</>} />
             <Kpi eyebrow="google/IFEval Prompt Strict" big={<ProvenanceMetric prov={{ id: "if_grpo_v1.ifeval_prompt", artifact: "eval_results/if_grpo_v1/ifeval.json", verification: "321 / 402 (base 310 / 402)" }}>+2.74 pp</ProvenanceMetric>}
               chip="n=402" chipTone="terracotta" body={<>77.11% → 79.85%, plus GPQA Diamond <span className="text-emerald">+3.54 pp</span> · Halo 1.3.0 DAPO Offline GRPO if_grpo_v1.</>} />
-            <div className="bg-obsidian p-6 text-bone">
+            <div className="min-w-0 bg-obsidian p-6 text-bone">
               <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-terracotta">The Saturation Ceiling</p>
-              <p className="mt-4 whitespace-nowrap font-serif text-[clamp(1.5rem,1.9vw,2.25rem)] leading-tight tabular-nums"><ProvenanceMetric prov={{ id: "base.saturation", artifact: "eval_results/base/capability_suite.json", verification: "HE 156/164 · GSM8K 192/200" }}>95.1% / 96.0%</ProvenanceMetric></p>
+              <p className="mt-4 whitespace-nowrap font-serif text-[clamp(1.1rem,1.45vw,1.5rem)] leading-tight tabular-nums"><ProvenanceMetric prov={{ id: "base.saturation", artifact: "eval_results/base/capability_suite.json", verification: "HE 156/164 · GSM8K 192/200" }}>95.1% / 96.0%</ProvenanceMetric></p>
               <p className="mt-3 text-sm leading-relaxed text-bone/70">Base Glimmer already saturates HumanEval &amp; GSM8K — why naive SFT regresses and only calibrated contrastive DPO + verifiable RL moves the needle.</p>
             </div>
           </div>
@@ -229,9 +229,9 @@ function Index() {
 
 function Kpi({ eyebrow, big, chip, chipTone, body }: { eyebrow: string; big: ReactNode; chip: string; chipTone: "emerald" | "terracotta"; body: ReactNode }) {
   return (
-    <div className="bg-paper-2 p-6">
+    <div className="min-w-0 bg-paper-2 p-6">
       <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-ink/55">{eyebrow}</p>
-      <p className="mt-4 whitespace-nowrap font-serif text-[clamp(1.5rem,1.9vw,2.25rem)] leading-tight text-ink tabular-nums">{big}</p>
+      <p className="mt-4 whitespace-nowrap font-serif text-[clamp(1.1rem,1.45vw,1.5rem)] leading-tight text-ink tabular-nums">{big}</p>
       <p className={`mt-3 border-t border-hairline pt-3 font-mono text-[11px] uppercase tracking-[0.14em] tabular-nums ${chipTone === "emerald" ? "text-emerald" : "text-terracotta"}`}>{chip}</p>
       <p className="mt-3 text-sm leading-relaxed text-ink/65">{body}</p>
     </div>
