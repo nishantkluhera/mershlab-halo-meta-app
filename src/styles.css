@@ -1244,3 +1244,24 @@
     opacity: 1 !important;
   }
 }
+
+/* No scripting means no observer: show every exhibit in its finished state. */
+@media (scripting: none) {
+  .ar-motion .ar-frontier {
+    stroke-dashoffset: 0;
+  }
+  .ar-motion .ar-pop {
+    opacity: 1;
+    transform: none;
+  }
+  .ar-motion .ar-pop-label,
+  .ar-motion .ar-frontier-label {
+    opacity: 1;
+  }
+  .ar-motion .ar-delta-bar {
+    transform: scaleX(1);
+  }
+  .ar-motion .ar-zero-mark {
+    opacity: 1;
+  }
+}
