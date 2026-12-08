@@ -196,7 +196,12 @@ function ArticleBody() {
               <div>
                 <dt>Author</dt>
                 <dd>
-                  Nishant Luhera <span className="ar-muted">(@nishantkluhera)</span>
+                  Nishant Luhera
+                  <div className="ar-muted" style={{ marginTop: 2, fontSize: 11.5 }}>
+                    <a href="https://github.com/nishantkluhera" target="_blank" rel="noreferrer">GitHub</a> ·{" "}
+                    <a href="https://huggingface.co/nishantluhera" target="_blank" rel="noreferrer">Hugging Face</a> ·{" "}
+                    <a href="https://x.com/243nishant" target="_blank" rel="noreferrer">X (@243nishant)</a>
+                  </div>
                 </dd>
               </div>
               <div>
