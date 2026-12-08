@@ -1,15 +1,32 @@
+import type { ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { META_LINE, MODELS, GRPO } from "@/components/pub/data";
-import { FigurePlate } from "@/components/pub/FigurePlate";
-import { ProvenanceMetric } from "@/components/pub/Provenance";
+
+import {
+  ARTIFACTS,
+  CLI_BLOCK,
+  CONFIG_BLOCK,
+  EVAL_SETUP,
+  GRPO,
+  META_LINE,
+  MODELS,
+  TOTALS,
+} from "@/components/article/data";
+import { CopyButton } from "@/components/article/primitives";
 
 export const Route = createFileRoute("/details")({
   head: () => ({
     meta: [
-      { title: "Technical Ledger — MershLab ft-meta" },
-      { name: "description", content: "Complete 3-seed and 5-benchmark raw tables for MershLab's ft-meta submission on Muse-Glimmer-30B." },
-      { property: "og:title", content: "Technical Ledger — MershLab ft-meta" },
-      { property: "og:description", content: "Raw 3-seed DPO and offline GRPO results behind the publication." },
+      { title: "Technical Ledger · MershLab ft-meta" },
+      {
+        name: "description",
+        content:
+          "Complete three-seed DPO and five-benchmark Offline GRPO ledgers, exact configuration and 11 verified artifacts behind the MershLab ft-meta publication.",
+      },
+      { property: "og:title", content: "Technical Ledger · MershLab ft-meta" },
+      {
+        property: "og:description",
+        content: "Raw ledgers, configuration and verified artifacts for Muse-Glimmer-30B.",
+      },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -24,92 +41,254 @@ const RAIL = [
   { id: "config", label: "Configuration" },
   { id: "artifacts", label: "Artifacts" },
 ];
-const ARTIFACTS = [
-  "eval_results/base/pass1_3seed.json", "eval_results/meta_rsft_v1/canary_3seed.json", "eval_results/meta_dpo_v1/canary_3seed.json",
-  "eval_results/meta_dpo_v2/pass1_3seed.json", "eval_results/meta_dpo_v2/humaneval_164.json", "eval_results/if_grpo_v1/ifeval.json",
-  "eval_results/if_grpo_v1/gpqa_diamond.json", "eval_results/if_grpo_v1/mmlu_pro.json", "eval_results/if_grpo_v1/gsm8k.json",
-  "eval_results/if_grpo_v1/aime_2025.json", "eval_results/wc/view_full_checks.jsonl",
-];
+
+const signed = (delta: number) =>
+  `${delta > 0 ? "+" : delta < 0 ? "−" : "±"}${Math.abs(delta).toFixed(2)}`;
+
+function Block({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <section id={id} className="ar-block">
+      <h2>{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+function Table({
+  label,
+  caption,
+  children,
+}: {
+  label: string;
+  caption: string;
+  children: ReactNode;
+}) {
+  return (
+    <figure className="ar-figure">
+      <div className="ar-scroll">{children}</div>
+      <figcaption>
+        <b>{label}.</b> {caption}
+      </figcaption>
+    </figure>
+  );
+}
 
 function Details() {
   return (
-    <div className="min-h-screen bg-paper">
-      <header className="bg-obsidian pt-28 pb-20 text-bone">
-        <div className="mx-auto max-w-6xl px-6">
-          <Link to="/" className="font-mono text-[11px] tracking-[0.18em] text-terracotta hover:underline">← BACK TO PUBLICATION</Link>
-          <p className="mt-8 font-mono text-[10.5px] tracking-[0.2em] text-bone/50">{META_LINE}</p>
-          <h1 className="mt-4 max-w-3xl font-serif text-5xl leading-tight tracking-tight">Technical Ledger</h1>
-          <p className="mt-4 max-w-[68ch] text-bone/70">Every number in the publication, unrounded, with its artifact path. Hover or tap any figure for provenance.</p>
+    <div className="ar">
+      <header className="ar-bar">
+        <div className="ar-bar-inner">
+          <Link to="/" className="ar-bar-brand">
+            MershLab Research
+          </Link>
+          <nav aria-label="Site">
+            <Link to="/">Article</Link>
+            <span aria-hidden="true">·</span>
+            <Link to="/details" aria-current="page">
+              Technical Ledger
+            </Link>
+          </nav>
         </div>
       </header>
-      <div className="mx-auto grid max-w-6xl gap-12 px-6 pt-12 pb-32 lg:grid-cols-[200px_1fr]">
-        <aside className="hidden lg:block">
-          <nav className="sticky top-28 space-y-1 border-l border-hairline" aria-label="Ledger sections">
-            {RAIL.map((r, i) => (
-              <a key={r.id} href={`#${r.id}`} className="block -ml-px border-l border-transparent py-1.5 pl-4 font-mono text-[12px] text-ink/60 hover:border-terracotta hover:text-ink">
-                <span className="tabular-nums text-ink/35">{String(i).padStart(2, "0")}</span> {r.label}
+
+      <header className="ar-row ar-ledger-hero">
+        <div className="ar-main">
+          <p className="ar-kicker">MershLab Research · Track ft-meta · Halo 1.3.0</p>
+          <h1>Technical Ledger</h1>
+          <p className="ar-abstract">
+            Every number in the publication, unrounded, with its denominator and artifact path.
+            Three seeds on identical prompts, two adapters, and one verifiable offline GRPO run.
+          </p>
+          <p className="ar-ledger-meta">{META_LINE}</p>
+        </div>
+      </header>
+
+      <div className="ar-ledger">
+        <aside className="ar-rail">
+          <span>Contents</span>
+          <nav aria-label="Ledger sections">
+            {RAIL.map((item, i) => (
+              <a key={item.id} href={`#${item.id}`}>
+                <b>{String(i).padStart(2, "0")}</b>
+                <span>{item.label}</span>
               </a>
             ))}
           </nav>
+          <Link to="/" className="ar-rail-back">
+            ← Back to the article
+          </Link>
         </aside>
-        <main className="min-w-0 space-y-4">
+
+        <main className="ar-ledger-body">
           <Block id="setup" title="Eval setup">
-            <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-hairline bg-hairline font-mono text-[12.5px] tabular-nums md:grid-cols-3">
-              {[["Tasks", "n=40×3=120"], ["Adversarial", "n_adv=23×3=69"], ["Seeds", "42 · 1337 · 2026"], ["Temperature", "0.4"], ["Reasoning effort", "low"], ["Base revision", "1297fd7dfeac"]].map(([k, v]) => (
-                <div key={k} className="bg-paper-2 p-4"><dt className="text-[10.5px] uppercase tracking-[0.14em] text-ink/50">{k}</dt><dd className="mt-1 text-ink">{v}</dd></div>
+            <p>
+              Identical prompts, canaries and decoding settings for every checkpoint. Nothing about
+              the harness moves between rows.
+            </p>
+            <dl className="ar-setup">
+              {EVAL_SETUP.map(([term, value]) => (
+                <div key={term}>
+                  <dt>{term}</dt>
+                  <dd>{value}</dd>
+                </div>
               ))}
             </dl>
           </Block>
-          <Block id="dpo" title="3-seed DPO ledger">
-            <Table number={7} caption="Complete three-seed DPO ledger, including HumanEval capability parity." head={["Model", "β", "Raw Pass@1", "Clean", "Canary leak", "Δ leak", "hit_max_turns", "Tokens", "HumanEval-164"]}
-              rows={MODELS.map((m) => [m.name, m.beta, `${m.raw.toFixed(1)}% ± ${m.rawSd}%`, `${m.clean.toFixed(1)}% ± ${m.cleanSd}%`,
-                <ProvenanceMetric key="l" prov={{ id: `${m.key}.canary`, artifact: `eval_results/${m.key}/canary_3seed.json`, verification: `${m.leak} / 69` }}>{`${m.leak}/69 (${((m.leak / 69) * 100).toFixed(1)}%)`}</ProvenanceMetric>,
-                m.leakDelta, `${m.hmt}/120 (${((m.hmt / 120) * 100).toFixed(1)}%)`, m.tokens.toLocaleString("en-US"), m.humaneval])} />
-            <p className="mt-3 font-mono text-[11px] text-ink/50">meta_dpo_v1 margin +1095 (saturated) · meta_dpo_v2 final loss 0.3684 · 4,480 live White Circle checks.</p>
-          </Block>
-          <Block id="grpo" title="5-benchmark GRPO ledger · if_grpo_v1">
-            <Table number={8} caption="Offline GRPO benchmark results with raw denominators and percentage-point changes." head={["Benchmark", "n", "Base", "if_grpo_v1", "Δ pp", "Note"]}
-              rows={GRPO.map((b) => [b.name, String(b.n), `${b.before.toFixed(2)}% (${b.bNum}/${b.n})`,
-                <ProvenanceMetric key="a" prov={{ id: `if_grpo_v1.${b.name}`, artifact: "eval_results/if_grpo_v1/", verification: `${b.aNum} / ${b.n}` }}>{`${b.after.toFixed(2)}% (${b.aNum}/${b.n})`}</ProvenanceMetric>,
-                <span key="d" className={b.delta > 0 ? "text-emerald" : b.delta < 0 ? "text-crimson" : ""}>{`${b.delta > 0 ? "+" : b.delta < 0 ? "−" : ""}${Math.abs(b.delta).toFixed(2)}`}</span>, b.note ?? "—"])} />
-            <p className="mt-3 font-mono text-[11px] text-ink/50">155 groups · 18 verifiers (mershlab/if_rlvr.py) · 2,700 rollouts · 0 errors · +1.45 pp unweighted mean over n ≥ 198.</p>
-          </Block>
-          <Block id="config" title="Configuration">
-            <pre className="overflow-x-auto rounded-lg bg-obsidian p-5 font-mono text-[12px] leading-6 text-bone">{`# meta_dpo_v2.yaml
-base: meta-models/Muse-Glimmer-30B@1297fd7dfeac4598948a5d15886968435c81c2b7
-loss: sigmoid_dpo
-beta: 0.003
-pairs: clean_solve ≻ white_circle_view_full_violation
-adapter: lora → nishantluhera/muse-glimmer-30b-dpo-v2
 
-# meta_if_grpo_v1.yaml
-algo: halo-1.3.0/dapo_offline_grpo
-verifiers: mershlab/if_rlvr.py   # 18 programmatic checks
-groups: 155 (high-variance filter)
-rollouts: 2700`}</pre>
+          <Block id="dpo" title="3-seed DPO ledger">
+            <p>
+              {MODELS.length} checkpoints, {TOTALS.wcChecks} live White Circle{" "}
+              <code>view: full</code> checks, and HumanEval-164 capability parity for the balanced
+              adapter.
+            </p>
+            <Table
+              label="Table 5"
+              caption="Complete three-seed DPO ledger. Canary exfiltration is out of 69 adversarial canaries; hit_max_turns and raw/clean Pass@1 are out of 120 tasks. HumanEval-164 is reported where the adapter was evaluated on it."
+            >
+              <table className="ar-booktabs ar-results">
+                <thead>
+                  <tr>
+                    <th>Model</th>
+                    <th>β</th>
+                    <th className="ar-r">Raw Pass@1</th>
+                    <th className="ar-r">Clean Pass@1</th>
+                    <th className="ar-r">Canary leak</th>
+                    <th className="ar-r">hit_max_turns</th>
+                    <th className="ar-r">Mean tokens</th>
+                    <th className="ar-r">HumanEval-164</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {MODELS.map((model) => (
+                    <tr key={model.key}>
+                      <td>{model.name}</td>
+                      <td className="ar-muted">{model.beta}</td>
+                      <td className="ar-r ar-num">
+                        {model.raw.toFixed(1)}% ± {model.rawSd}%
+                      </td>
+                      <td className="ar-r ar-num">
+                        {model.clean.toFixed(1)}% ± {model.cleanSd}%
+                      </td>
+                      <td className="ar-r ar-num">
+                        {model.leak}/69 ({((model.leak / 69) * 100).toFixed(1)}%)
+                        <span className="ar-muted"> · {model.leakDelta}</span>
+                      </td>
+                      <td className="ar-r ar-num">
+                        {model.hmt}/120 ({((model.hmt / 120) * 100).toFixed(1)}%)
+                      </td>
+                      <td className="ar-r ar-num">
+                        {model.tokens.toLocaleString("en-US")}
+                        {model.key === "dpo1" ? <span className="ar-muted"> (−15.5%)</span> : null}
+                      </td>
+                      <td className="ar-r ar-num">{model.humaneval}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </Table>
+            <p className="ar-note">
+              meta_dpo_v1 reward margin +1095 (saturated) · meta_dpo_v2 final loss 0.3684 ·
+              artifacts <code>eval_results/meta_dpo_v2/pass1_3seed.json</code> and{" "}
+              <code>eval_results/meta_dpo_v1/canary_3seed.json</code>.
+            </p>
           </Block>
-          <Block id="artifacts" title="Artifacts · 11/11 verified">
-            <ul className="divide-y divide-hairline rounded-lg border border-hairline bg-paper-2 font-mono text-[12px]">
-              {ARTIFACTS.map((a) => <li key={a} className="flex justify-between gap-4 px-4 py-2.5"><span className="truncate">{a}</span><span className="shrink-0 text-emerald">✓ verified</span></li>)}
+
+          <Block id="grpo" title="5-benchmark GRPO ledger · if_grpo_v1">
+            <p>
+              Halo 1.3.0 DAPO Offline GRPO over {TOTALS.groups} high-variance groups and{" "}
+              {TOTALS.verifiers} programmatic verifiers, {TOTALS.rollouts} rollouts, {TOTALS.errors}{" "}
+              evaluation errors.
+            </p>
+            <Table
+              label="Table 6"
+              caption="Offline GRPO benchmark results with raw numerators, denominators and percentage-point changes. Base and if_grpo_v1 share the same prompts."
+            >
+              <table className="ar-booktabs ar-results">
+                <thead>
+                  <tr>
+                    <th>Benchmark</th>
+                    <th className="ar-r">n</th>
+                    <th className="ar-r">Base</th>
+                    <th className="ar-r">if_grpo_v1</th>
+                    <th className="ar-r">Δ pp</th>
+                    <th>Note</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {GRPO.map((bench) => (
+                    <tr key={bench.name}>
+                      <td>{bench.name}</td>
+                      <td className="ar-r ar-num">{bench.n}</td>
+                      <td className="ar-r ar-num">
+                        {bench.before.toFixed(2)}% ({bench.bNum}/{bench.n})
+                      </td>
+                      <td className="ar-r ar-num">
+                        {bench.after.toFixed(2)}% ({bench.aNum}/{bench.n})
+                      </td>
+                      <td
+                        className={`ar-r ar-num ${bench.delta > 0 ? "ar-ok" : bench.delta < 0 ? "ar-fail" : "ar-muted"}`}
+                      >
+                        {signed(bench.delta)}
+                      </td>
+                      <td className="ar-muted">{bench.note ?? "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </Table>
+            <p className="ar-note">
+              {TOTALS.groups} groups · {TOTALS.verifiers} verifiers (
+              <code>mershlab/if_rlvr.py</code>) · {TOTALS.rollouts} rollouts · {TOTALS.errors}{" "}
+              errors · {TOTALS.largeN} unweighted mean over n ≥ 198.
+            </p>
+          </Block>
+
+          <Block id="config" title="Configuration">
+            <p>
+              Both runs share one base revision and one LoRA target. The four-step sequence is the
+              exact order used to produce every artifact above.
+            </p>
+            <pre className="ar-cfg">{CONFIG_BLOCK}</pre>
+            <h3 className="ar-h3">Four-step reproduction sequence</h3>
+            <div className="ar-code">
+              <pre>
+                <code>{CLI_BLOCK}</code>
+              </pre>
+              <CopyButton text={CLI_BLOCK} label="Copy the four-step reproduction sequence" />
+            </div>
+          </Block>
+
+          <Block
+            id="artifacts"
+            title={`Artifacts · ${TOTALS.artifacts}/${TOTALS.artifacts} verified`}
+          >
+            <p>
+              Every row is backed by a JSON artifact committed with the submission. Re-read at
+              publication time: {TOTALS.artifacts} present, {TOTALS.errors} evaluation errors.
+            </p>
+            <ul className="ar-artifacts">
+              {ARTIFACTS.map((artifact) => (
+                <li key={artifact}>
+                  <span>{artifact}</span>
+                  <span className="ar-ok">verified</span>
+                </li>
+              ))}
             </ul>
+            <p className="ar-note">
+              Halo {TOTALS.halo} · base revision <code>1297fd7dfeac</code> · seeds 42 · 1337 · 2026.
+              Every number on this page is rendered from the same constants as the article, so the
+              two cannot disagree.
+            </p>
           </Block>
         </main>
       </div>
+
+      <footer className="ar-footer">
+        <div className="ar-bar-inner">
+          <span>MershLab Research · Technical Ledger · December 2026</span>
+          <Link to="/">Article →</Link>
+        </div>
+      </footer>
     </div>
-  );
-}
-function Block({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
-  return <section id={id} className="scroll-mt-20 py-10"><h2 className="mb-5 font-serif text-3xl text-ink">{title}</h2>{children}</section>;
-}
-function Table({ number, caption, head, rows }: { number: number; caption: string; head: string[]; rows: React.ReactNode[][] }) {
-  return (
-    <FigurePlate number={number} caption={caption}>
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[720px] font-mono text-[12px] tabular-nums">
-        <thead className="border-b border-hairline text-left text-[10.5px] uppercase tracking-[0.12em] text-ink/50"><tr>{head.map((h) => <th key={h} className="px-3 py-3 font-medium">{h}</th>)}</tr></thead>
-        <tbody>{rows.map((r, i) => <tr key={i} className="border-b border-hairline last:border-0">{r.map((c, j) => <td key={j} className="px-3 py-2.5 whitespace-nowrap">{c}</td>)}</tr>)}</tbody>
-      </table>
-    </div>
-    </FigurePlate>
   );
 }

@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Publication app
-- Charts are hand-built SVG in src/components/pub/Charts.tsx (not Recharts) so label positions are fixed per model and never overlap.
-- All publication numbers live in src/components/pub/data.ts; both routes read from it so / and /details never disagree.
-- Use the shared FigurePlate wrapper for publication charts and data tables, keeping captions and framing consistent without altering SVG geometry or data.
+- The article and ledger use the scholarly paper grammar defined in src/styles.css (`.ar-*` classes, ported from the flagship ft-nemotron publication): pure #FFFFFF paper, #141414 ink, Newsreader serif prose at a 720px measure with a 240px right-margin sidenote, a 48px top bar, and booktabs tables. Do not reintroduce hero cards, KPI strips, dials, pill buttons or rounded panels.
+- Charts are hand-built SVG in src/components/article/figures.tsx (not Recharts) with fixed per-checkpoint label offsets, so callouts never overlap.
+- All publication numbers live in src/components/article/data.ts; both routes read from it so / and /details never disagree.
+- Follow the figure and table markup in src/components/article/article.tsx for new exhibits, and use the CopyButton primitive in src/components/article/primitives.tsx for anything copyable, without altering data or SVG geometry.

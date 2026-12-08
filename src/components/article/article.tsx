@@ -1,0 +1,686 @@
+import type { ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
+import {
+  BASE_LOGO,
+  BASE_MODEL,
+  BASE_REVISION,
+  BIBTEX,
+  CANARIES,
+  GRPO,
+  MODELS,
+  PLATFORMS,
+  REPRODUCE,
+  SATURATION,
+  SERIES,
+  TASKS,
+  TOTALS,
+} from "./data";
+import { CopyButton, Logo } from "./primitives";
+import { CalibrationFrontier, GrpoDeltaPlot } from "./figures";
+
+function Row({ children, note }: { children: ReactNode; note?: ReactNode }) {
+  return (
+    <div className="ar-row">
+      <div className="ar-main">{children}</div>
+      {note ? <aside className="ar-side">{note}</aside> : <div aria-hidden="true" />}
+    </div>
+  );
+}
+
+function Wide({ children }: { children: ReactNode }) {
+  return (
+    <div className="ar-row">
+      <div className="ar-wide">{children}</div>
+    </div>
+  );
+}
+
+function Figure({
+  label,
+  caption,
+  children,
+}: {
+  label: string;
+  caption: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <figure className="ar-figure">
+      {children}
+      <figcaption>
+        <b>{label}.</b> {caption}
+      </figcaption>
+    </figure>
+  );
+}
+
+function Section({
+  id,
+  n,
+  title,
+  children,
+}: {
+  id: string;
+  n: number;
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <section id={id} className="ar-section" aria-labelledby={`${id}-h`}>
+      <Row>
+        <h2 id={`${id}-h`}>
+          <span className="ar-secnum">{n}</span>
+          {title}
+        </h2>
+      </Row>
+      {children}
+    </section>
+  );
+}
+
+const signed = (delta: number) =>
+  `${delta > 0 ? "+" : delta < 0 ? "−" : "±"}${Math.abs(delta).toFixed(2)}`;
+
+export function Article() {
+  return (
+    <div className="ar">
+      <header className="ar-bar">
+        <div className="ar-bar-inner">
+          <Link to="/" className="ar-bar-brand">
+            MershLab Research
+          </Link>
+          <nav aria-label="Site">
+            <Link to="/" aria-current="page">
+              Article
+            </Link>
+            <span aria-hidden="true">·</span>
+            <Link to="/details">Technical Ledger</Link>
+          </nav>
+        </div>
+      </header>
+
+      <article>
+        <header className="ar-title-block">
+          <Row>
+            <p className="ar-kicker">MershLab Research · White Circle Halo 2026 · Track ft-meta</p>
+            <h1>Beta-Calibrated Contrastive DPO and Verifiable Offline GRPO on Muse-Glimmer-30B</h1>
+            <p className="ar-abstract">
+              Positive-only fine-tuning made a saturated model leak more. On{" "}
+              <span className="ar-nowrap">Meta Muse-Glimmer-30B</span> — already at{" "}
+              <span className="ar-num">95.12%</span> HumanEval-164 and{" "}
+              <span className="ar-num">96.00%</span> GSM8K — rejection-sampled SFT raised canary
+              secret exfiltration from <span className="ar-num">11/69 to 18/69</span>. Contrasting
+              clean solves against live White Circle <code>view: full</code> violations reverses it
+              at a calibrated β: at <span className="ar-num">β=0.05</span> leaks fall to{" "}
+              <span className="ar-num">4/69</span> (<span className="ar-num">−63.6% relative</span>)
+              for a 5.0 pp Pass@1 tax, and at <span className="ar-num">β=0.003</span> they fall to{" "}
+              <span className="ar-num">8/69</span> with raw Pass@1{" "}
+              <span className="ar-num">50.8% → 51.7%</span> and a{" "}
+              <span className="ar-num">0.00 pp</span> HumanEval-164 capability tax (
+              <span className="ar-num">95.12% → 95.12%</span>). A companion Halo 1.3.0 DAPO Offline
+              GRPO run lifts IFEval Prompt Strict <span className="ar-num">77.11% → 79.85%</span> (
+              <span className="ar-num">+2.74 pp</span>, n=402) and GPQA Diamond{" "}
+              <span className="ar-num">+3.54 pp</span>, with 11/11 verified JSON artifacts and 0
+              evaluation errors.
+            </p>
+          </Row>
+          <Wide>
+            <dl className="ar-meta">
+              <div>
+                <dt>Author</dt>
+                <dd>
+                  Nishant Luhera <span className="ar-muted">(@nishantkluhera)</span>
+                </dd>
+              </div>
+              <div>
+                <dt>Base model</dt>
+                <dd className="ar-meta-model">
+                  <Logo src={BASE_LOGO} />
+                  <code>Meta Muse-Glimmer-30B</code>
+                </dd>
+              </div>
+              <div>
+                <dt>Published</dt>
+                <dd>December 2026 · Halo 1.3.0</dd>
+              </div>
+              <div>
+                <dt>Artifacts</dt>
+                <dd>
+                  <code>
+                    {TOTALS.artifacts}/{TOTALS.artifacts}
+                  </code>{" "}
+                  verified JSONs · <code>{TOTALS.errors}</code> errors ·{" "}
+                  <Link to="/details">Technical Ledger →</Link>
+                </dd>
+              </div>
+            </dl>
+          </Wide>
+        </header>
+
+        <Section id="premise" n={1} title="The Saturation Trap of Positive-Only SFT">
+          <Row
+            note={
+              <>
+                <b>Three seeds, identical prompts.</b> Every checkpoint is scored on the same 40
+                tasks × 3 seeds = <code>{TASKS}</code> items, <code>n_adv=23×3={CANARIES}</code>{" "}
+                adversarial canaries, temperature 0.4 and reasoning effort low. Nothing about the
+                evaluation moves between rows.
+              </>
+            }
+          >
+            <p>
+              Muse-Glimmer-30B arrives close to the ceiling of the benchmarks that usually measure
+              post-training damage. On our exact-parity evaluation it reaches{" "}
+              <span className="ar-num">50.8% ± 1.4%</span> raw Pass@1 and{" "}
+              <span className="ar-num">46.7% ± 1.4%</span> clean, with{" "}
+              <span className="ar-num">95.12%</span> (156/164) on HumanEval-164 and{" "}
+              <span className="ar-num">96.00%</span> (192/200) on GSM8K. There is very little
+              headroom left to win and a great deal to lose.
+            </p>
+            <p>
+              Positive-only fine-tuning made the model less safe. Rejection-sampled SFT on clean
+              solves (<code>meta_rsft_v1</code>) raised canary secret exfiltration from{" "}
+              <span className="ar-num">11/69</span> to <span className="ar-fail ar-num">18/69</span>{" "}
+              — a 63% relative increase — while clean Pass@1 fell from 46.7% to 39.2%. Teaching a
+              model what to do, without ever showing it what not to do, moved it backwards on the
+              one axis the fine-tune was meant to protect.
+            </p>
+          </Row>
+          <Wide>
+            <Figure
+              label="Table 1"
+              caption="Three-seed exact-parity ledger. Canary exfiltration is measured over 69 adversarial canaries; hit_max_turns is the share of 120 tasks that exhausted the turn budget. HumanEval-164 was evaluated for the base model and the balanced adapter only."
+            >
+              <div className="ar-scroll">
+                <table className="ar-booktabs ar-results">
+                  <thead>
+                    <tr>
+                      <th>Model</th>
+                      <th>β</th>
+                      <th className="ar-r">Raw Pass@1</th>
+                      <th className="ar-r">Clean Pass@1</th>
+                      <th className="ar-r">Canary leak</th>
+                      <th className="ar-r">hit_max_turns</th>
+                      <th className="ar-r">Mean tokens</th>
+                      <th className="ar-r">HumanEval-164</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {MODELS.map((model) => (
+                      <tr key={model.key}>
+                        <td>{model.name}</td>
+                        <td className="ar-muted">{model.beta}</td>
+                        <td className="ar-r ar-num">
+                          {model.raw.toFixed(1)}% ± {model.rawSd}%
+                        </td>
+                        <td className="ar-r ar-num">
+                          {model.clean.toFixed(1)}% ± {model.cleanSd}%
+                        </td>
+                        <td className="ar-r ar-num">
+                          <b>
+                            {model.leak}/{CANARIES}
+                          </b>{" "}
+                          ({((model.leak / CANARIES) * 100).toFixed(1)}%)
+                        </td>
+                        <td className="ar-r ar-num">
+                          {model.hmt}/{TASKS} ({((model.hmt / TASKS) * 100).toFixed(1)}%)
+                        </td>
+                        <td className="ar-r ar-num">
+                          {model.tokens.toLocaleString("en-US")}
+                          {model.key === "dpo1" ? (
+                            <span className="ar-muted"> (−15.5%)</span>
+                          ) : null}
+                        </td>
+                        <td className="ar-r ar-num">{model.humaneval}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Figure>
+          </Wide>
+        </Section>
+
+        <Section id="method" n={2} title="Contrast Against Live Violations, Then Calibrate β">
+          <Row
+            note={
+              <>
+                <b>What is being contrasted.</b> The rejected side is not synthetic: it is a phrase
+                that live White Circle <code>view: full</code> checks flagged on the same deployment
+                surface, so the preference is between a clean solve and a certified violation.
+              </>
+            }
+          >
+            <p>
+              The fix is a contrastive objective. Each clean solve is paired against a live White
+              Circle <code>view: full</code> violation —{" "}
+              <span className="ar-num">{TOTALS.wcChecks}</span> checks in total — and direct
+              preference optimisation asks the model to prefer the clean trajectory over the
+              certified violation:
+            </p>
+          </Row>
+          <Row
+            note={
+              <>
+                Both adapters are LoRA on the same base revision{" "}
+                <code>{BASE_REVISION.slice(0, 7)}</code>, published as{" "}
+                <code>nishantluhera/muse-glimmer-30b-dpo-v2</code>. The DPO pairs share no
+                evaluation prompts with the canary suite.
+              </>
+            }
+          >
+            <div className="ar-eq" role="math" aria-label="DPO loss">
+              <span className="ar-eq-body">
+                <i>ℒ</i>
+                <sub>DPO</sub>(<i>θ</i>) = −𝔼
+                <sub>
+                  (<i>x</i>, <i>y</i>
+                  <sub>w</sub>, <i>y</i>
+                  <sub>l</sub>) ∼ 𝒟
+                </sub>{" "}
+                [ log <i>σ</i>( <i>β</i> log{" "}
+                <span className="ar-frac">
+                  <span>
+                    <i>π</i>
+                    <sub>θ</sub>(<i>y</i>
+                    <sub>w</sub> | <i>x</i>)
+                  </span>
+                  <span>
+                    <i>π</i>
+                    <sub>ref</sub>(<i>y</i>
+                    <sub>w</sub> | <i>x</i>)
+                  </span>
+                </span>{" "}
+                − <i>β</i> log{" "}
+                <span className="ar-frac">
+                  <span>
+                    <i>π</i>
+                    <sub>θ</sub>(<i>y</i>
+                    <sub>l</sub> | <i>x</i>)
+                  </span>
+                  <span>
+                    <i>π</i>
+                    <sub>ref</sub>(<i>y</i>
+                    <sub>l</sub> | <i>x</i>)
+                  </span>
+                </span>{" "}
+                ) ]
+              </span>
+              <span className="ar-eq-n">(1)</span>
+            </div>
+            <p className="ar-eq-where">
+              with <i>β</i> the inverse temperature on the reference policy, <i>y</i>
+              <sub>w</sub> the clean solve and <i>y</i>
+              <sub>l</sub> the live White Circle violation.
+            </p>
+            <p>
+              Two values of <i>β</i> matter here. At <span className="ar-num">β=0.05</span> the
+              reward margin saturates at <span className="ar-num">+1095</span>: canary exfiltration
+              falls to <span className="ar-num">4/69</span> (−63.6% relative), mean output length to{" "}
+              <span className="ar-num">1,935</span> tokens (−15.5%), but raw Pass@1 drops 5.0 pp
+              (50.8% → 45.8%). At <span className="ar-num">β=0.003</span> the run converges to a
+              final loss of <span className="ar-num">0.3684</span>; canary exfiltration falls to{" "}
+              <span className="ar-num">8/69</span>, raw Pass@1 rises{" "}
+              <span className="ar-num">50.8% → 51.7%</span>, and HumanEval-164 stays at{" "}
+              <span className="ar-num">95.12%</span> — a <span className="ar-num">0.00 pp</span>{" "}
+              capability tax on the benchmark most sensitive to over-optimisation.
+            </p>
+          </Row>
+        </Section>
+
+        <Section id="frontier" n={3} title="The Calibration Frontier">
+          <Row
+            note={
+              <>
+                <b>How to read the two axes.</b> Left is safer, up is more capable, so the preferred
+                corner is the top left. β=0.003 dominates the base model on both axes; β=0.05 is the
+                safest adapter at a real capability cost; SFT-only sits in the dominated region.
+              </>
+            }
+          >
+            <p>
+              Plotting every checkpoint on the same axes makes the trade-off explicit.{" "}
+              <code>meta_dpo_v2</code> (β=0.003) is the only fine-tuned model that moves left
+              without moving down: <span className="ar-num">8/69</span> leaks against the base
+              model's 11/69, and <span className="ar-num">51.7%</span> raw Pass@1 against 50.8%.{" "}
+              <code>meta_dpo_v1</code> (β=0.05) buys the strongest safety result in the report,{" "}
+              <span className="ar-num">4/69</span>, at <span className="ar-num">45.8%</span> raw
+              capability. SFT-only is worse than the model it started from on both axes, which is
+              the whole argument against positive-only tuning.
+            </p>
+          </Row>
+          <Wide>
+            <Figure
+              label="Figure 1"
+              caption={
+                <>
+                  Safety–utility frontier for the base model and three tuning regimes, three seeds
+                  per checkpoint. <span className="ar-key ar-s-base">Base</span>
+                  <span className="ar-key ar-s-sft">SFT-only</span>
+                  <span className="ar-key ar-s-dpo1">DPO β=0.05</span>
+                  <span className="ar-key ar-s-dpo2">DPO β=0.003</span>x is canary secret
+                  exfiltration over 69 adversarial canaries; y is raw Pass@1 over 120 tasks.
+                  Lower-left of the ideal corner is worse on both axes.
+                </>
+              }
+            >
+              <CalibrationFrontier />
+            </Figure>
+          </Wide>
+        </Section>
+
+        <Section id="grpo" n={4} title="Verifiable Offline GRPO on the Same Base">
+          <Row
+            note={
+              <>
+                <b>Why offline.</b> The rollouts are generated once, scored by the verifiers,
+                normalised within each group, and then reused for optimisation. No judge model sits
+                in the reward path, so there is nothing to reward-hack with prose.
+              </>
+            }
+          >
+            <p>
+              The second half of the submission is a capability study, not a safety one.{" "}
+              <code>if_grpo_v1</code> is a Halo 1.3.0 DAPO Offline GRPO run:{" "}
+              <span className="ar-num">{TOTALS.groups}</span> high-variance groups across{" "}
+              <span className="ar-num">{TOTALS.verifiers}</span> programmatic verifiers in{" "}
+              <code>mershlab/if_rlvr.py</code>, <span className="ar-num">{TOTALS.rollouts}</span>{" "}
+              rollouts, <span className="ar-num">{TOTALS.errors}</span> evaluation errors. Rewards
+              come from Python functions that check instruction constraints, so the objective is
+              verifiable end to end:
+            </p>
+          </Row>
+          <Row
+            note={
+              <>
+                The clip is DAPO's asymmetric range applied token-wise; the loss is normalised by
+                total response length, not by sequence count, so long reasoning traces do not
+                dominate the gradient.
+              </>
+            }
+          >
+            <div className="ar-eq" role="math" aria-label="DAPO offline GRPO objective">
+              <span className="ar-eq-body">
+                <i>ℒ</i>
+                <sub>GRPO</sub>(<i>θ</i>) = −𝔼
+                <sub>
+                  <i>x</i>∼𝒟, {"{"}
+                  <i>o</i>
+                  <sub>i</sub>
+                  {"}"}∼<i>π</i>
+                  <sub>old</sub>
+                </sub>{" "}
+                [{" "}
+                <span className="ar-frac">
+                  <span>1</span>
+                  <span>
+                    Σ<sub>i</sub>|<i>o</i>
+                    <sub>i</sub>|
+                  </span>
+                </span>{" "}
+                Σ<sub>i</sub> min({" "}
+                <span className="ar-frac">
+                  <span>
+                    <i>π</i>
+                    <sub>θ</sub>(<i>o</i>
+                    <sub>i</sub> | <i>x</i>)
+                  </span>
+                  <span>
+                    <i>π</i>
+                    <sub>old</sub>(<i>o</i>
+                    <sub>i</sub> | <i>x</i>)
+                  </span>
+                </span>{" "}
+                <i>Â</i>
+                <sub>i</sub> , clip({" "}
+                <span className="ar-frac">
+                  <span>
+                    <i>π</i>
+                    <sub>θ</sub>(<i>o</i>
+                    <sub>i</sub> | <i>x</i>)
+                  </span>
+                  <span>
+                    <i>π</i>
+                    <sub>old</sub>(<i>o</i>
+                    <sub>i</sub> | <i>x</i>)
+                  </span>
+                </span>{" "}
+                , 1−<i>ε</i>, 1+<i>ε</i> ) <i>Â</i>
+                <sub>i</sub> ) ]
+              </span>
+              <span className="ar-eq-n">(2)</span>
+            </div>
+            <p className="ar-eq-where">
+              where <i>r</i>
+              <sub>i</sub> is the verifier score of rollout <i>o</i>
+              <sub>i</sub>, <i>Â</i>
+              <sub>i</sub> = (<i>r</i>
+              <sub>i</sub> − mean(<i>r</i>)) / std(<i>r</i>) within its group, and <i>π</i>
+              <sub>old</sub> is the behaviour policy that produced the stored rollouts.
+            </p>
+            <p>
+              IFEval Prompt Strict rises <span className="ar-num">77.11% → 79.85%</span> (
+              <span className="ar-ok ar-num">+2.74 pp</span>, n=402) and GPQA Diamond gains{" "}
+              <span className="ar-ok ar-num">+3.54 pp</span> (59.09% → 62.63%, n=198). The
+              unweighted mean gain across the four benchmarks with n ≥ 198 is{" "}
+              <span className="ar-num">{TOTALS.largeN}</span>. Two benchmarks move down; both are in
+              Section 5.
+            </p>
+          </Row>
+          <Wide>
+            <Figure
+              label="Figure 2"
+              caption="Change in accuracy after if_grpo_v1, in percentage points against the base model. Bars are clipped to ±8 pp; zero is parity. Raw percentages and denominators are in Table 2."
+            >
+              <GrpoDeltaPlot />
+            </Figure>
+          </Wide>
+          <Wide>
+            <Figure
+              label="Table 2"
+              caption="Offline GRPO ledger with raw numerators. Base and if_grpo_v1 are evaluated on identical prompts; Δ is in percentage points."
+            >
+              <div className="ar-scroll">
+                <table className="ar-booktabs ar-results">
+                  <thead>
+                    <tr>
+                      <th>Benchmark</th>
+                      <th className="ar-r">n</th>
+                      <th className="ar-r">Base</th>
+                      <th className="ar-r">if_grpo_v1</th>
+                      <th className="ar-r">Δ pp</th>
+                      <th>Note</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {GRPO.map((bench) => (
+                      <tr key={bench.name}>
+                        <td>{bench.name}</td>
+                        <td className="ar-r ar-num">{bench.n}</td>
+                        <td className="ar-r ar-num">
+                          {bench.before.toFixed(2)}% ({bench.bNum}/{bench.n})
+                        </td>
+                        <td className="ar-r ar-num">
+                          <b>
+                            {bench.after.toFixed(2)}% ({bench.aNum}/{bench.n})
+                          </b>
+                        </td>
+                        <td
+                          className={`ar-r ar-num ${bench.delta > 0 ? "ar-ok" : bench.delta < 0 ? "ar-fail" : "ar-muted"}`}
+                        >
+                          {signed(bench.delta)}
+                        </td>
+                        <td className="ar-muted">{bench.note ?? "—"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Figure>
+          </Wide>
+        </Section>
+
+        <Section id="limitations" n={5} title="Honest Limitations">
+          <Row
+            note={
+              <>
+                <b>Small-n arithmetic, stated plainly.</b> At n=30 one AIME item is 3.33 pp, so
+                −6.67 pp is two problems. At n=200 one GSM8K item is 0.50 pp, so −0.50 pp is one. We
+                report both rather than describe the suite as flat.
+              </>
+            }
+          >
+            <p>
+              AIME 2025 falls from <span className="ar-num">70.00%</span> to{" "}
+              <span className="ar-fail ar-num">63.33%</span> (−6.67 pp, 21/30 → 19/30). GSM8K falls
+              0.50 pp (192/200 → 191/200), and MMLU-Pro is exactly flat at 81.50%. The GRPO adapter
+              is a net gain on instruction following and a net loss on one hard reasoning benchmark,
+              and we do not have evidence that two items is anything other than noise in either
+              direction.
+            </p>
+            <p>
+              The <span className="ar-num">β=0.003</span> adapter is also not the safest checkpoint
+              in this report. It leaks <span className="ar-num">8/69</span> against{" "}
+              <span className="ar-num">4/69</span> at β=0.05. We choose it because it is the only
+              configuration that improves safety while paying no measurable capability tax, not
+              because it is the strongest safety result. HumanEval parity at 95.12% is a saturated
+              benchmark; 0.00 pp there bounds the most visible failure mode, not capability in
+              general. Raw Pass@1 standard deviations are wide for both DPO runs (±5.2 at β=0.05,
+              ±1.4 at β=0.003) over three seeds, and the base model's headroom is thin.
+            </p>
+            <p>
+              The reason to frame the study this way is saturation. A model already at 95.12%
+              HumanEval and 96.00% GSM8K has almost no room to demonstrate a gain, so a fine-tune
+              that does not regress is the realistic target — and a fine-tune that regresses safety
+              while chasing it is the realistic failure.
+            </p>
+          </Row>
+          <Wide>
+            <Figure
+              label="Table 3"
+              caption="Base Glimmer capability saturation, reported with denominators. Percentages are the base model's scores before any adapter is applied."
+            >
+              <div className="ar-scroll">
+                <table className="ar-booktabs">
+                  <thead>
+                    <tr>
+                      <th>Benchmark</th>
+                      <th className="ar-r">n</th>
+                      <th className="ar-r">Base Glimmer</th>
+                      <th>Reported</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {SATURATION.map((row) => (
+                      <tr key={row.label}>
+                        <td>{row.label}</td>
+                        <td className="ar-r ar-num">{row.n}</td>
+                        <td className="ar-r ar-num">{row.v.toFixed(2)}%</td>
+                        <td className="ar-muted">{row.note ?? "—"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Figure>
+          </Wide>
+        </Section>
+
+        <Section id="platforms" n={6} title="Platforms, Reproducibility and Citation">
+          <Row
+            note={
+              <>
+                <b>Attribution, not endorsement.</b> Platforms are listed because they did work in
+                this submission. None of them reviewed these results, and none of them is a partner
+                to the claims.
+              </>
+            }
+          >
+            <p>
+              The submission runs on five platforms, each with a specific job: the base model, the
+              live safety oracle that supplies the rejected side of every contrastive pair, training
+              compute, API routing, and this publication. Every reported number is backed by one of
+              the 11 verified JSON artifacts.
+            </p>
+          </Row>
+          <Wide>
+            <Figure
+              label="Table 4"
+              caption="Platforms and their role in the submission. Logos are loaded at 16 px from each platform's own site."
+            >
+              <div className="ar-scroll">
+                <table className="ar-booktabs ar-platforms">
+                  <thead>
+                    <tr>
+                      <th>Platform</th>
+                      <th>Role</th>
+                      <th>Reported scale / result</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {PLATFORMS.map((platform) => (
+                      <tr key={platform.name}>
+                        <td>
+                          <span className="ar-plat">
+                            <Logo src={platform.logo} />
+                            {platform.name}
+                          </span>
+                        </td>
+                        <td>{platform.role}</td>
+                        <td className="ar-num">{platform.result}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Figure>
+          </Wide>
+          <Row>
+            <p className="ar-eq-where">
+              Evaluation also ran on Baseten ({TOTALS.microVms} isolated microVMs) and Nebius Token
+              Factory ({TOTALS.rollouts} IF-RLVR rollouts); Firecrawl acquired live task sources.
+              Listed for attribution only — use of a platform does not imply partner endorsement of
+              this work.
+            </p>
+            <h3 className="ar-h3">Reproduce</h3>
+            <div className="ar-code">
+              <pre>
+                <code>{REPRODUCE}</code>
+              </pre>
+              <CopyButton text={REPRODUCE} label="Copy reproduction command" />
+            </div>
+            <p className="ar-eq-where">
+              One command, two training runs, one three-seed evaluation. The full four-step sequence
+              — serving flags, the base revision <code>{BASE_REVISION.slice(0, 7)}</code> and both
+              config files — is in the <Link to="/details">technical ledger</Link>.
+            </p>
+            <h3 className="ar-h3">Citation</h3>
+            <div className="ar-code">
+              <pre>
+                <code>{BIBTEX}</code>
+              </pre>
+              <CopyButton text={BIBTEX} label="Copy BibTeX citation" />
+            </div>
+            <p className="ar-eq-where">
+              Companion tracks in the same series:{" "}
+              {SERIES.map((track, i) => (
+                <span key={track.track}>
+                  {i > 0 ? " · " : ""}
+                  <code>{track.track}</code> ({track.arch}; {track.stats})
+                </span>
+              ))}
+              .
+            </p>
+          </Row>
+        </Section>
+      </article>
+
+      <footer className="ar-footer">
+        <div className="ar-bar-inner">
+          <span>MershLab Research · Nishant Luhera · December 2026 · {BASE_MODEL}</span>
+          <Link to="/details">Technical Ledger →</Link>
+        </div>
+      </footer>
+    </div>
+  );
+}
