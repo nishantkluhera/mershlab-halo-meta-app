@@ -9,10 +9,10 @@ export function Terminal() {
       <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5">
         <div className="flex gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-crimson/80" /><span className="h-2.5 w-2.5 rounded-full bg-terracotta/80" /><span className="h-2.5 w-2.5 rounded-full bg-emerald/80" /></div>
         <span className="font-mono text-[11px] text-bone/50">~/mershlab/ft-meta</span>
-        <button onClick={() => { void navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1600); }}
+        <button type="button" aria-label="Copy reproduction commands" onClick={() => { void copyText(text).then((ok) => { if (ok) { setCopied(true); setTimeout(() => setCopied(false), 1600); } }); }}
           className="rounded-md border border-white/15 px-2.5 py-1 font-mono text-[11px] text-bone hover:border-terracotta hover:text-terracotta">{copied ? "Copied ✓" : "Copy"}</button>
       </div>
-      <pre className="overflow-x-auto p-5 font-mono text-[12.5px] leading-6 text-bone">
+      <pre className="whitespace-pre-wrap break-all p-4 sm:p-5 sm:break-normal sm:[overflow-wrap:anywhere] font-mono text-[12.5px] leading-6 text-bone">
         {CLI.map((l, i) => (
           <div key={i} className={l.startsWith("#") ? "text-bone/40" : ""}>
             {l && !l.startsWith("#") && !l.startsWith("  ") ? <span className="text-terracotta">$ </span> : null}{l || "\u00a0"}
@@ -30,6 +30,7 @@ const RECEIPT = [
   ["Programmatic groups", "155"],
   ["Python verifiers", "18"],
   ["Eval errors", "0"],
+  ["Training · serving", "Halo 1.3.0 · vLLM 1.3.0"],
   ["Seeds", "42 · 1337 · 2026"],
 ];
 export function Receipt() {
@@ -50,4 +51,15 @@ export function Receipt() {
       <p className="mt-2 text-center text-[10px] tracking-[0.2em] text-ink/50">REV 1297FD7 · THANK YOU</p>
     </div>
   );
+}
+
+async function copyText(text: string): Promise<boolean> {
+  try { await navigator.clipboard.writeText(text); return true; } catch {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand("copy"); ta.remove(); return ok;
+    } catch { return false; }
+  }
 }

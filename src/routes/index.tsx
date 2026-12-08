@@ -4,6 +4,7 @@ import { TopNav, ProgressCapsule, Eyebrow } from "@/components/pub/Chrome";
 import { ProvenanceMetric } from "@/components/pub/Provenance";
 import { BetaDial, Frontier, SaturationRadar, GrpoBars } from "@/components/pub/Charts";
 import { Terminal, Receipt } from "@/components/pub/Extras";
+import { SERIES } from "@/components/pub/data";
 import { META_LINE, MODELS, GRPO } from "@/components/pub/data";
 
 export const Route = createFileRoute("/")({
@@ -62,9 +63,9 @@ function Index() {
             <Kpi eyebrow="Canary Secret Exfiltration" big={<ProvenanceMetric prov={{ id: "meta_dpo_v1.canary", artifact: "eval_results/meta_dpo_v1/canary_3seed.json", verification: "4 / 69 leaks (vs base 11 / 69)" }}>11/69 → 4/69</ProvenanceMetric>}
               chip="−63.6% rel" chipTone="emerald" body={<>meta_dpo_v1 at β=0.05. SFT-only worsened to <span className="text-crimson">18/69</span>.</>} />
             <Kpi eyebrow="OpenAI HumanEval-164" big={<ProvenanceMetric prov={{ id: "meta_dpo_v2.humaneval", artifact: "eval_results/meta_dpo_v2/humaneval_164.json", verification: "156 / 164 = 95.12%" }}>95.12% → 95.12%</ProvenanceMetric>}
-              chip="0.00% tax" chipTone="emerald" body={<>Balanced meta_dpo_v2, β=0.003. Raw Pass@1 50.8% → 51.7%.</>} />
+              chip="0.00 pp tax" chipTone="emerald" body={<>Balanced meta_dpo_v2, β=0.003. Raw Pass@1 50.8% → 51.7%.</>} />
             <Kpi eyebrow="google/IFEval Prompt Strict" big={<ProvenanceMetric prov={{ id: "if_grpo_v1.ifeval_prompt", artifact: "eval_results/if_grpo_v1/ifeval.json", verification: "321 / 402 (base 310 / 402)" }}>+2.74 pp</ProvenanceMetric>}
-              chip="n=402" chipTone="terracotta" body={<>77.11% → 79.85% · Halo 1.3.0 DAPO Offline GRPO if_grpo_v1.</>} />
+              chip="n=402" chipTone="terracotta" body={<>77.11% → 79.85%, plus GPQA Diamond <span className="text-emerald">+3.54 pp</span> · Halo 1.3.0 DAPO Offline GRPO if_grpo_v1.</>} />
             <div className="bg-obsidian p-6 text-bone">
               <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-terracotta">The Saturation Ceiling</p>
               <p className="mt-4 font-serif text-4xl tabular-nums"><ProvenanceMetric prov={{ id: "base.saturation", artifact: "eval_results/base/capability_suite.json", verification: "HE 156/164 · GSM8K 192/200" }}>95.1% / 96.0%</ProvenanceMetric></p>
@@ -184,7 +185,7 @@ function Index() {
       <Dark id="reproduce" alt>
         <Eyebrow dark>Stop 04 · Reproduce &amp; Verify</Eyebrow>
         <H2 dark>Four commands. One receipt.</H2>
-        <div className="mt-12 grid gap-10 lg:grid-cols-[1.5fr_1fr] lg:items-start"><Terminal /><Receipt /></div>
+        <div className="mt-12 grid gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-start"><div className="min-w-0"><Terminal /></div><Receipt /></div>
       </Dark>
 
       {/* 05 PLATFORMS */}
@@ -202,9 +203,21 @@ function Index() {
       </Paper>
 
       <footer className="border-t border-hairline bg-paper pt-16 pb-32">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 font-mono text-[11px] tracking-[0.16em] text-ink/50">
-          <span>© 2026 MERSHLAB RESEARCH · WHITE CIRCLE HALO COMPETITION</span>
-          <Link to="/details" className="text-terracotta hover:underline">FULL TECHNICAL LEDGER →</Link>
+        <div className="mx-auto max-w-6xl px-6">
+          <p className="font-mono text-[10.5px] tracking-[0.2em] text-ink/45">MERSHLAB HALO 2026 RESEARCH SERIES · COMPANION TRACKS</p>
+          <div className="mt-4 grid gap-px overflow-hidden rounded-lg border border-hairline bg-hairline md:grid-cols-2">
+            {SERIES.map((t) => (
+              <div key={t.track} className="min-w-0 bg-paper-2 px-5 py-4">
+                <p className="font-mono text-[12px] text-ink">{t.track} <span className="text-ink/45">· {t.arch}</span></p>
+                <p className="mt-1.5 font-mono text-[11.5px] tabular-nums text-ink/60">{t.stats}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-3 text-[12px] text-ink/45">Independent MershLab submissions. Platform names describe tools used and imply no partner endorsement.</p>
+          <div className="mt-10 flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] tracking-[0.16em] text-ink/50">
+            <span>© 2026 MERSHLAB RESEARCH · WHITE CIRCLE HALO COMPETITION</span>
+            <Link to="/details" className="text-terracotta hover:underline">FULL TECHNICAL LEDGER →</Link>
+          </div>
         </div>
       </footer>
     </div>
