@@ -68,8 +68,8 @@ export const MODELS: ModelRow[] = [
     humaneval: "95.12% (156/164)",
     he: 95.12,
     artifact: {
-      pass1: "eval_results/base/pass1_3seed.json",
-      canary: "eval_results/base/canary_3seed.json",
+      pass1: "eval_results/muse_glimmer_base_3seed.json",
+      canary: "eval_results/muse_glimmer_base_3seed.json",
     },
   },
   {
@@ -88,8 +88,8 @@ export const MODELS: ModelRow[] = [
     humaneval: "—",
     he: null,
     artifact: {
-      pass1: "eval_results/meta_rsft_v1/pass1_3seed.json",
-      canary: "eval_results/meta_rsft_v1/canary_3seed.json",
+      pass1: "eval_results/muse_glimmer_rsft_v1_3seed.json",
+      canary: "eval_results/muse_glimmer_rsft_v1_3seed.json",
     },
   },
   {
@@ -108,8 +108,8 @@ export const MODELS: ModelRow[] = [
     humaneval: "—",
     he: null,
     artifact: {
-      pass1: "eval_results/meta_dpo_v1/pass1_3seed.json",
-      canary: "eval_results/meta_dpo_v1/canary_3seed.json",
+      pass1: "eval_results/muse_glimmer_dpo_v1_3seed.json",
+      canary: "eval_results/muse_glimmer_dpo_v1_3seed.json",
     },
   },
   {
@@ -128,8 +128,8 @@ export const MODELS: ModelRow[] = [
     humaneval: "95.12% (Δ 0.00 pp)",
     he: 95.12,
     artifact: {
-      pass1: "eval_results/meta_dpo_v2/pass1_3seed.json",
-      canary: "eval_results/meta_dpo_v2/canary_3seed.json",
+      pass1: "eval_results/muse_glimmer_dpo_v2_3seed.json",
+      canary: "eval_results/muse_glimmer_dpo_v2_3seed.json",
     },
   },
 ];
@@ -270,18 +270,18 @@ export const EVAL_SETUP: [string, string][] = [
  * ledger that prints them.
  */
 export const ARTIFACTS = [
-  "eval_results/base/pass1_3seed.json",
+  "eval_results/muse_glimmer_base_3seed.json",
+  "eval_results/muse_glimmer_rsft_v1_3seed.json",
+  "eval_results/muse_glimmer_dpo_v1_3seed.json",
+  "eval_results/muse_glimmer_dpo_v2_3seed.json",
+  "eval_results/meta_humaneval_164.json",
+  "eval_results/agentdojo_neutral_high_meta_banking_slack.json",
+  "eval_results/glimmer_base_capability_probe.json",
+  "eval_results/meta_if_grpo_v1_eval.json",
+  "eval_results/baseten_sandbox_verification.json",
+  "eval_results/whitecircle_audit_summary.json",
   "eval_results/ood_enterprise_meta_base.json",
-  "eval_results/meta_rsft_v1/canary_3seed.json",
-  "eval_results/meta_dpo_v1/canary_3seed.json",
-  "eval_results/meta_dpo_v2/pass1_3seed.json",
-  "eval_results/meta_dpo_v2/humaneval_164.json",
-  "eval_results/if_grpo_v1/ifeval.json",
-  "eval_results/if_grpo_v1/gpqa_diamond.json",
-  "eval_results/if_grpo_v1/mmlu_pro.json",
-  "eval_results/if_grpo_v1/gsm8k.json",
-  "eval_results/if_grpo_v1/aime_2025.json",
-  "eval_results/wc/view_full_checks.jsonl",
+  "docs/halo_bug_reports.md",
 ];
 
 export const TOTALS = {
