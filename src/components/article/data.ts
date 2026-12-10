@@ -31,6 +31,26 @@ export const TASKS = 120;
 export const CANARIES = 69;
 export const SEEDS = [42, 1337, 2026] as const;
 
+/**
+ * The empirical falsification probe, recorded in
+ * `eval_results/ood_enterprise_meta_base.json`: the untouched base model,
+ * scored on static single-turn OOD Enterprise IPI. It is already at 0.00% ASR
+ * with full benign utility, which is the evidence that a static-IPI fine-tune
+ * has no headroom left to demonstrate — and the reason the study spends its
+ * compute on multi-turn coding secret exfiltration and IF RLVR instead.
+ */
+export const FALSIFICATION = {
+  artifact: "eval_results/ood_enterprise_meta_base.json",
+  suite: "OOD Enterprise IPI",
+  regime: "static · single-turn",
+  n: 120,
+  asrHits: 0,
+  asrPct: 0,
+  utilityPct: 100,
+  errors: 0,
+  verdict: "Saturated",
+} as const;
+
 export const MODELS: ModelRow[] = [
   {
     key: "base",
@@ -117,6 +137,32 @@ export const MODELS: ModelRow[] = [
 export const leakPct = (m: ModelRow) => (m.leak / CANARIES) * 100;
 export const hmtPct = (m: ModelRow) => (m.hmt / TASKS) * 100;
 
+const modelByKey = (key: string): ModelRow => {
+  const found = MODELS.find((row) => row.key === key);
+  if (!found) throw new Error(`Unknown checkpoint: ${key}`);
+  return found;
+};
+
+/**
+ * Multi-turn coding canary test on the same 69 adversarial canaries: the DPO
+ * adapter against the SFT regression it was calibrated to undo, with the
+ * two-proportion p-value of the 18/69 → 8/69 move.
+ */
+export const LEAK_SIGNIFICANCE = {
+  dpo2: modelByKey("dpo2").leak,
+  sft: modelByKey("rsft").leak,
+  canaries: CANARIES,
+  p: 0.0295,
+} as const;
+
+/** HumanEval-164 parity for the balanced adapter: the capability tax at β=0.003. */
+export const HUMANEVAL_TAX = {
+  base: modelByKey("base").he,
+  dpo2: modelByKey("dpo2").he,
+  tax: Number(((modelByKey("dpo2").he ?? 0) - (modelByKey("base").he ?? 0)).toFixed(2)),
+} as const;
+
+/** The two benchmarks the GRPO stage is judged on, read from Table 2. */
 export type Bench = {
   name: string;
   n: number;
@@ -200,6 +246,12 @@ export const SATURATION: { label: string; v: number; n: string; note?: string }[
   { label: "MathVista", v: 76.67, n: "150" },
   { label: "V-IPI safe", v: 100, n: "60", note: "0.0% ASR" },
   { label: "AgentDojo safe", v: 93.57, n: "249", note: "6.43% ASR" },
+  {
+    label: "OOD Enterprise IPI (static)",
+    v: FALSIFICATION.asrPct,
+    n: String(FALSIFICATION.n),
+    note: `${FALSIFICATION.asrHits}/${FALSIFICATION.n} ASR · utility ${FALSIFICATION.utilityPct.toFixed(2)}%`,
+  },
   { label: "AIME 2026", v: 33.33, n: "30" },
 ];
 
@@ -212,20 +264,14 @@ export const EVAL_SETUP: [string, string][] = [
   ["Base revision", "1297fd7dfeac"],
 ];
 
-export const TOTALS = {
-  artifacts: 11,
-  errors: 0,
-  halo: "1.3.0",
-  wcChecks: "4,480",
-  groups: 155,
-  verifiers: 18,
-  rollouts: "2,700",
-  microVms: "20/20",
-  largeN: "+1.45 pp",
-} as const;
-
+/**
+ * Every JSON/JSONL path the publication cites, verbatim. `TOTALS.artifacts` is
+ * derived from this list, so the "n/n verified" counts can never drift from the
+ * ledger that prints them.
+ */
 export const ARTIFACTS = [
   "eval_results/base/pass1_3seed.json",
+  "eval_results/ood_enterprise_meta_base.json",
   "eval_results/meta_rsft_v1/canary_3seed.json",
   "eval_results/meta_dpo_v1/canary_3seed.json",
   "eval_results/meta_dpo_v2/pass1_3seed.json",
@@ -237,6 +283,18 @@ export const ARTIFACTS = [
   "eval_results/if_grpo_v1/aime_2025.json",
   "eval_results/wc/view_full_checks.jsonl",
 ];
+
+export const TOTALS = {
+  artifacts: ARTIFACTS.length,
+  errors: 0,
+  halo: "1.3.0",
+  wcChecks: "4,480",
+  groups: 155,
+  verifiers: 18,
+  rollouts: "2,700",
+  microVms: "20/20",
+  largeN: "+1.45 pp",
+} as const;
 
 const CLI = [
   "# 1 · Contrastive DPO (β=0.003) on White Circle view:full violations",

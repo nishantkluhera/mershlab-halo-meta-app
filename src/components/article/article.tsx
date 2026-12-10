@@ -22,6 +22,7 @@ import { SiteBar } from "./header";
 import { CalibrationLab } from "./lab";
 import { RewardGroupExplorer } from "./groups";
 import { SectionMinimap } from "./minimap";
+import { PipelineFlow } from "./pipeline";
 
 function Row({
   children,
@@ -225,7 +226,20 @@ function ArticleBody() {
                 </dd>
               </div>
             </dl>
-            <details style={{ marginTop: 20, border: "1px solid var(--ar-rule)", borderRadius: 6, background: "var(--ar-plate)", padding: "10px 14px" }}>
+            <div className="ar-hero-ledger-banner">
+              <div>
+                <strong>Full Audit Surface · {TOTALS.artifacts}/{TOTALS.artifacts} Verified JSON Artifacts</strong>
+                <span>
+                  Inspect raw 3-seed DPO counts, 5-benchmark IF-GRPO numerators, the 0/120 static-IPI
+                  falsification probe, interactive charts, and exact Halo 1.3.0 commands.
+                </span>
+              </div>
+              <Link to="/details" className="ar-ledger-cta is-prominent">
+                <span>Open Technical Ledger</span>
+                <span className="ar-ledger-cta-badge">{TOTALS.artifacts} JSONs →</span>
+              </Link>
+            </div>
+            <details style={{ marginTop: 16, border: "1px solid var(--ar-rule)", borderRadius: 6, background: "var(--ar-plate)", padding: "10px 14px" }}>
               <summary style={{ cursor: "pointer", fontSize: 13, fontWeight: 500, color: "var(--ar-ink)", listStyle: "none", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <span>▶ Watch 36-second Research Film (1080p) — The Calibration Frontier Overview</span>
                 <span className="ar-muted" style={{ fontSize: 11.5 }}>2.8 MB · MP4</span>
@@ -238,6 +252,14 @@ function ArticleBody() {
         </header>
 
         <Section id="premise" n={1} title="The Saturation Trap of Positive-Only SFT">
+          <Wide>
+            <Figure
+              label="Figure 1"
+              caption="Empirical falsification & dual-stage post-training flowchart. Base Muse-Glimmer-30B already scores 0/120 (0.00% ASR, 100.00% utility) on static single-turn OOD Enterprise IPI (eval_results/ood_enterprise_meta_base.json), so compute pivots to multi-turn coding secret exfiltration (DPO β=0.003) and verifiable instruction following (IF-GRPO). Click any node to inspect exact telemetry."
+            >
+              <PipelineFlow />
+            </Figure>
+          </Wide>
           <Row
             noteId="premise"
             note={

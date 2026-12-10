@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
+import { FileCheck } from "lucide-react";
 
+import { TOTALS } from "./data";
 import { ReadingProgress } from "./primitives";
 import { ThemeToggle } from "./theme";
 
@@ -20,9 +22,14 @@ export function SiteBar({ current }: { current: "article" | "ledger" }) {
             <Link to="/" aria-current={current === "article" ? "page" : undefined}>
               Article
             </Link>
-            <span aria-hidden="true">·</span>
-            <Link to="/details" aria-current={current === "ledger" ? "page" : undefined}>
-              Technical Ledger
+            <Link
+              to="/details"
+              className="ar-ledger-cta"
+              aria-current={current === "ledger" ? "page" : undefined}
+            >
+              <FileCheck aria-hidden="true" className="ar-ledger-cta-icon" />
+              <span>Technical Ledger</span>
+              <span className="ar-ledger-cta-badge">{TOTALS.artifacts} JSONs →</span>
             </Link>
           </nav>
           <ThemeToggle />

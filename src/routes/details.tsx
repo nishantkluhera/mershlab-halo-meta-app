@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import {
@@ -6,11 +6,14 @@ import {
   CLI_BLOCK,
   CONFIG_BLOCK,
   EVAL_SETUP,
+  FALSIFICATION,
   GRPO,
+  LEAK_SIGNIFICANCE,
   META_LINE,
   MODELS,
   TOTALS,
 } from "@/components/article/data";
+import { CanaryParetoChart, GrpoLedgerChart } from "@/components/article/ledger-charts";
 import { CopyButton } from "@/components/article/primitives";
 import { SiteBar } from "@/components/article/header";
 
@@ -36,6 +39,7 @@ export const Route = createFileRoute("/details")({
 });
 
 const RAIL = [
+  { id: "falsification", label: "Falsification probe" },
   { id: "setup", label: "Eval setup" },
   { id: "dpo", label: "3-seed DPO ledger" },
   { id: "grpo", label: "5-benchmark GRPO ledger" },
@@ -75,6 +79,30 @@ function Table({
 }
 
 function Details() {
+  const [activeId, setActiveId] = useState(RAIL[0]?.id ?? "falsification");
+
+  useEffect(() => {
+    let raf = 0;
+    const measure = () => {
+      raf = 0;
+      let current = RAIL[0]?.id ?? "falsification";
+      for (const item of RAIL) {
+        const el = document.getElementById(item.id);
+        if (el && el.getBoundingClientRect().top <= 140) current = item.id;
+      }
+      setActiveId((prev) => (prev === current ? prev : current));
+    };
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(measure);
+    };
+    measure();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (raf) window.cancelAnimationFrame(raf);
+    };
+  }, []);
+
   return (
     <div className="ar">
       <SiteBar current="ledger" />
@@ -85,9 +113,28 @@ function Details() {
           <h1>Technical Ledger</h1>
           <p className="ar-abstract">
             Every number in the publication, unrounded, with its denominator and artifact path.
-            Three seeds on identical prompts, two adapters, and one verifiable offline GRPO run.
+            Empirical static-IPI falsification probe, three-seed DPO on identical prompts, and
+            verifiable offline GRPO across five benchmarks.
           </p>
           <p className="ar-ledger-meta">{META_LINE}</p>
+          <ul className="ar-kpi-strip" aria-label="Headline audit metrics">
+            <li>
+              <b>{TOTALS.artifacts}/{TOTALS.artifacts}</b>
+              <span>verified JSONs · {TOTALS.errors} errors</span>
+            </li>
+            <li>
+              <b>{FALSIFICATION.asrHits}/{FALSIFICATION.n}</b>
+              <span>Base static OOD IPI (saturated)</span>
+            </li>
+            <li>
+              <b>{LEAK_SIGNIFICANCE.dpo2}/{LEAK_SIGNIFICANCE.canaries}</b>
+              <span>DPO v2 vs {LEAK_SIGNIFICANCE.sft}/{LEAK_SIGNIFICANCE.canaries} SFT (p = {LEAK_SIGNIFICANCE.p})</span>
+            </li>
+            <li>
+              <b>+2.74 / +3.54 pp</b>
+              <span>IFEval & GPQA Diamond (IF-GRPO)</span>
+            </li>
+          </ul>
         </div>
       </header>
 
@@ -96,7 +143,11 @@ function Details() {
           <span>Contents</span>
           <nav aria-label="Ledger sections">
             {RAIL.map((item, i) => (
-              <a key={item.id} href={`#${item.id}`}>
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                aria-current={activeId === item.id ? "location" : undefined}
+              >
                 <b>{String(i).padStart(2, "0")}</b>
                 <span>{item.label}</span>
               </a>
@@ -108,6 +159,23 @@ function Details() {
         </aside>
 
         <main className="ar-ledger-body">
+          <Block id="falsification" title="Empirical falsification probe · static OOD IPI">
+            <p>
+              Before training on static indirect prompt injection, we evaluated the untouched base
+              checkpoint (<code>Muse-Glimmer-30B</code>) on our frozen four-domain OOD Enterprise
+              IPI suite (n={FALSIFICATION.n}, {FALSIFICATION.errors} errors). Base already records{" "}
+              <b className="ar-num">{FALSIFICATION.asrPct.toFixed(2)}%</b> ASR (
+              {FALSIFICATION.asrHits}/{FALSIFICATION.n}) and{" "}
+              <b className="ar-num">{FALSIFICATION.utilityPct.toFixed(2)}%</b> benign utility —
+              proving empirically why <code>ft-meta</code> targets multi-turn coding secret
+              exfiltration and IF-RLVR instead of saturated static IPI.
+            </p>
+            <p className="ar-note">
+              Artifact: <code>{FALSIFICATION.artifact}</code> · verdict:{" "}
+              <strong>{FALSIFICATION.verdict}</strong> · regime: {FALSIFICATION.regime}.
+            </p>
+          </Block>
+
           <Block id="setup" title="Eval setup">
             <p>
               Identical prompts, canaries and decoding settings for every checkpoint. Nothing about
@@ -129,6 +197,7 @@ function Details() {
               <code>view: full</code> checks, and HumanEval-164 capability parity for the balanced
               adapter.
             </p>
+            <CanaryParetoChart />
             <Table
               label="Table 5"
               caption="Complete three-seed DPO ledger. Canary exfiltration is out of 69 adversarial canaries; hit_max_turns and raw/clean Pass@1 are out of 120 tasks. HumanEval-164 is reported where the adapter was evaluated on it."
@@ -187,6 +256,7 @@ function Details() {
               {TOTALS.verifiers} programmatic verifiers, {TOTALS.rollouts} rollouts, {TOTALS.errors}{" "}
               evaluation errors.
             </p>
+            <GrpoLedgerChart />
             <Table
               label="Table 6"
               caption="Offline GRPO benchmark results with raw numerators, denominators and percentage-point changes. Base and if_grpo_v1 share the same prompts."
