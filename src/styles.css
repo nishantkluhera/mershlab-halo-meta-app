@@ -1348,11 +1348,11 @@
 /* Partner logos: dark-on-transparent vectors flip to light ink; tile marks keep
    their own background, so they never become a white square. */
 .dark .ar-logo {
-  filter: grayscale(1) brightness(1.22);
-  opacity: 0.9;
+  filter: grayscale(1) invert(1) brightness(0.95);
+  opacity: 0.92;
 }
-.dark .ar-logo[data-invert="true"] {
-  filter: grayscale(1) invert(1) brightness(0.94);
+.dark .ar-logo[data-invert="false"] {
+  filter: grayscale(1) brightness(1.18);
 }
 
 /* ───────── Figure 1: selected-regime ring on the frontier ───────── */
@@ -1927,20 +1927,30 @@
   background: var(--ar-plate);
   padding: 16px;
 }
-.ar-flow svg { width: 100%; height: auto; display: block; }
-.ar-flow-node { cursor: pointer; outline: none; }
 .ar-flow-box {
   fill: var(--ar-paper);
   stroke: var(--ar-rule);
   stroke-width: 1.25;
+  rx: 6px;
   transition: stroke 0.18s ease, stroke-width 0.18s ease;
 }
+.ar-flow-hotspot {
+  fill: transparent;
+  stroke: none;
+  cursor: pointer;
+}
+.ar-flow-node { cursor: pointer; outline: none; }
 .ar-flow-node[aria-pressed="true"] .ar-flow-box,
+.ar-flow-node[data-on="true"] .ar-flow-box,
 .ar-flow-node:hover .ar-flow-box { stroke: var(--ar-ink); stroke-width: 1.75; }
-.ar-flow-eyebrow { font-family: var(--ar-mono); font-size: 9.5px; fill: var(--ar-muted); letter-spacing: 0.04em; }
+.ar-flow-eyebrow { font-family: var(--font-mono, monospace); font-size: 9.5px; fill: var(--ar-ink-2); letter-spacing: 0.04em; }
 .ar-flow-title { font-size: 13.5px; font-weight: 600; fill: var(--ar-ink); }
-.ar-flow-line { font-family: var(--ar-mono); font-size: 10.5px; fill: var(--ar-muted); }
-.ar-flow-edge { stroke: var(--ar-rule); stroke-width: 1.4; fill: none; }
+.ar-flow-line { font-family: var(--font-mono, monospace); font-size: 10.5px; fill: var(--ar-ink-2); }
+.ar-flow-strike { font-family: var(--font-mono, monospace); font-size: 10.5px; fill: var(--ar-ink-2); text-decoration: line-through; }
+.ar-flow-foot { font-family: var(--font-mono, monospace); font-size: 10px; fill: var(--ar-ink-2); }
+.ar-flow-link { stroke: var(--ar-rule-strong, var(--ar-rule)); stroke-width: 1.5; fill: none; }
+.ar-flow-link[data-dashed="true"] { stroke-dasharray: 4 3; opacity: 0.7; }
+.ar-flow-arrow { stroke: var(--ar-rule-strong, var(--ar-rule)); stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .ar-flow-pulse {
   fill: var(--ar-ink);
   animation: ar-flow-travel 2.8s linear infinite;
@@ -1951,15 +1961,16 @@
   88% { opacity: 0.9; }
   100% { transform: translateX(var(--ar-span, 60px)); opacity: 0; }
 }
-.ar-flow-panel {
+.ar-flow-notes {
   margin-top: 12px;
   padding-top: 12px;
   border-top: 1px solid var(--ar-rule);
   display: grid;
 }
-.ar-flow-note { grid-area: 1 / 1; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; font-size: 13px; color: var(--ar-muted); line-height: 1.5; }
-.ar-flow-note.is-active { opacity: 1; pointer-events: auto; }
-.ar-flow-note b { color: var(--ar-ink); display: block; margin-bottom: 3px; }
+.ar-flow-note { grid-area: 1 / 1; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; font-size: 13px; color: var(--ar-ink-2); line-height: 1.5; margin: 0; }
+.ar-flow-note.is-active, .ar-flow-note[data-on="true"] { opacity: 1; pointer-events: auto; }
+.ar-flow-note-k { color: var(--ar-ink); font-weight: 600; display: block; margin-bottom: 3px; }
+.dark .ar-plot .ar-dot, .dark .ar-plot .ar-plot-label, .dark .ar-plot .ar-plot-value { opacity: 1 !important; }
 
 /* ── Interactive Ledger Charts ────────────────────────────────────────────── */
 .ar-lchart {
