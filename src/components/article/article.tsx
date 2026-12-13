@@ -212,7 +212,7 @@ function ArticleBody() {
                 </dd>
               </div>
               <div>
-                <dt>Published</dt>
+                <dt>Date</dt>
                 <dd>December 2026 · Halo 1.3.0</dd>
               </div>
               <div>
@@ -745,7 +745,7 @@ function ArticleBody() {
             <p>
               The submission runs on five platforms, each with a specific job — what ran where, how
               much, and why: the base model, the live safety oracle that supplies the rejected side
-              of every contrastive pair, training compute, API routing, and this publication. Every
+              of every contrastive pair, training compute, API routing, and this technical writeup. Every
               reported number is backed by the 12/12 verified artifacts (11 JSONs + 1 Halo bug report).
               <NoteRef
                 n={8}

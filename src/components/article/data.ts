@@ -364,7 +364,7 @@ export const PLATFORMS: Platform[] = [
   {
     name: "Lovable",
     logo: "https://www.google.com/s2/favicons?domain=lovable.dev&sz=128",
-    role: "Research publication",
+    role: "Interactive writeup",
     result: "This article and its technical ledger",
   },
 ];

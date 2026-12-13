@@ -86,7 +86,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "MershLab research publication for the White Circle Halo Competition 2026: calibrated contrastive DPO and verifiable offline GRPO on Muse-Glimmer-30B.",
+          "MershLab technical writeup for the White Circle Halo Competition 2026: calibrated contrastive DPO and verifiable offline GRPO on Muse-Glimmer-30B.",
       },
       { name: "author", content: "Nishant Luhera" },
       {
@@ -96,7 +96,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         property: "og:description",
         content:
-          "MershLab research publication for the White Circle Halo Competition 2026: calibrated contrastive DPO and verifiable offline GRPO on Muse-Glimmer-30B.",
+          "MershLab technical writeup for the White Circle Halo Competition 2026: calibrated contrastive DPO and verifiable offline GRPO on Muse-Glimmer-30B.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

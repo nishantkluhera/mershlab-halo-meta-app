@@ -24,7 +24,7 @@ export const Route = createFileRoute("/details")({
       {
         name: "description",
         content:
-          "Complete three-seed DPO and five-benchmark Offline GRPO ledgers, exact configuration and 12 verified artifacts (11 JSONs + 1 Halo bug report) behind the MershLab ft-meta publication.",
+          "Complete three-seed DPO and five-benchmark Offline GRPO ledgers, exact configuration and 12 verified artifacts (11 JSONs + 1 Halo bug report) behind the MershLab ft-meta technical writeup.",
       },
       { property: "og:title", content: "Technical Ledger · MershLab ft-meta" },
       {
@@ -112,7 +112,7 @@ function Details() {
           <p className="ar-kicker">MershLab Research · Track ft-meta · Halo 1.3.0</p>
           <h1>Technical Ledger</h1>
           <p className="ar-abstract">
-            Every number in the publication, unrounded, with its denominator and artifact path.
+            Every number in the writeup, unrounded, with its denominator and artifact path.
             Empirical static-IPI falsification probe, three-seed DPO on identical prompts, and
             verifiable offline GRPO across five benchmarks.
           </p>
@@ -322,7 +322,7 @@ function Details() {
           >
             <p>
               Every row is backed by a JSON artifact committed with the submission. Re-read at
-              publication time: {TOTALS.artifacts} present, {TOTALS.errors} evaluation errors.
+              commit time: {TOTALS.artifacts} present, {TOTALS.errors} evaluation errors.
             </p>
             <ul className="ar-artifacts">
               {ARTIFACTS.map((artifact) => (
