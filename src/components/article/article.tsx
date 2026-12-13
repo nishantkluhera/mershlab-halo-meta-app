@@ -828,6 +828,12 @@ function ArticleBody() {
               ))}
               .
             </p>
+            <p className="ar-muted" style={{ marginTop: 12, fontSize: 12.5 }}>
+              <b>Compute &amp; credit accounting (competition credits; GPU cost estimated from measured runtime):</b>{" "}
+              Modal &amp; Hugging Face Jobs ~2.5 H200-hrs (~$10 est. across on-policy multi-turn rollouts,
+              β=0.05 &amp; β=0.003 DPO runs, Offline IF-GRPO, and 3-seed evaluation); OpenRouter &amp; Nebius
+              for external baseline verification; Lovable &amp; Hugging Face Hub for writeup and adapter hosting.
+            </p>
           </Row>
         </Section>
       </article>
