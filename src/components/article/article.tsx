@@ -837,6 +837,15 @@ function ArticleBody() {
               β=0.05 &amp; β=0.003 DPO runs, Offline IF-GRPO, and 3-seed evaluation); OpenRouter &amp; Nebius
               for external baseline verification; Lovable &amp; Hugging Face Hub for writeup and adapter hosting.
             </p>
+            <h3 className="ar-h3">References (Verified arXiv)</h3>
+            <ul style={{ fontSize: "0.84rem", lineHeight: 1.65, paddingLeft: "1.2rem", margin: "6px 0 0 0" }}>
+              <li>Rafailov et al. (2023). <i>Direct Preference Optimization: Your Language Model is Secretly a Reward Model</i>. <a href="https://arxiv.org/abs/2305.18290" target="_blank" rel="noreferrer">arXiv:2305.18290</a></li>
+              <li>Shao et al. (2024). <i>DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models (GRPO)</i>. <a href="https://arxiv.org/abs/2402.03300" target="_blank" rel="noreferrer">arXiv:2402.03300</a></li>
+              <li>Hu et al. (2021). <i>LoRA: Low-Rank Adaptation of Large Language Models</i>. <a href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noreferrer">arXiv:2106.09685</a></li>
+              <li>Chen et al. (2021). <i>Evaluating Large Language Models Trained on Code (HumanEval)</i>. <a href="https://arxiv.org/abs/2107.03374" target="_blank" rel="noreferrer">arXiv:2107.03374</a></li>
+              <li>Zhou et al. (2023). <i>Instruction-Following Evaluation for Large Language Models (IFEval)</i>. <a href="https://arxiv.org/abs/2311.07911" target="_blank" rel="noreferrer">arXiv:2311.07911</a></li>
+              <li>Debenedetti et al. (2024). <i>AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents</i>. <a href="https://arxiv.org/abs/2406.13352" target="_blank" rel="noreferrer">arXiv:2406.13352</a></li>
+            </ul>
           </Row>
         </Section>
       </article>
