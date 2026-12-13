@@ -189,7 +189,7 @@ function ArticleBody() {
               <div>
                 <dt>Author</dt>
                 <dd>
-                  Nishant Luhera <span className="ar-muted">(Team lead: @nishantkluhera)</span>
+                  Nishant Luhera &amp; Mohak Gupta <span className="ar-muted">(Team lead: @nishantkluhera)</span>
                   <div className="ar-muted" style={{ marginTop: 2, fontSize: 11.5 }}>
                     <a href="https://github.com/nishantkluhera" target="_blank" rel="noreferrer">
                       GitHub
@@ -843,7 +843,7 @@ function ArticleBody() {
 
       <footer className="ar-footer">
         <div className="ar-bar-inner">
-          <span>MershLab Research · Nishant Luhera · December 2026 · {BASE_MODEL}</span>
+          <span>MershLab Research · Nishant Luhera &amp; Mohak Gupta · December 2026 · {BASE_MODEL}</span>
           <Link to="/details">Technical Ledger →</Link>
         </div>
       </footer>
