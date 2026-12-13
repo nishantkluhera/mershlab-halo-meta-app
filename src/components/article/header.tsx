@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { FileCheck } from "lucide-react";
 
 import { TOTALS } from "./data";
+import { MershLabMark } from "./mershlab-mark";
 import { ReadingProgress } from "./primitives";
 import { ThemeToggle } from "./theme";
 
@@ -15,6 +16,7 @@ export function SiteBar({ current }: { current: "article" | "ledger" }) {
       <ReadingProgress />
       <div className="ar-bar-inner">
         <Link to="/" className="ar-bar-brand">
+          <MershLabMark size={20} />
           MershLab Research
         </Link>
         <div className="ar-bar-tools">
