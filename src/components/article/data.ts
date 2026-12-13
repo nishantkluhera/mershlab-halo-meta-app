@@ -356,6 +356,24 @@ export const PLATFORMS: Platform[] = [
     result: "DPO and DAPO Offline GRPO runs · Halo 1.3.0",
   },
   {
+    name: "Baseten",
+    logo: "https://www.baseten.co/favicon.ico",
+    role: "Isolated cloud microVMs",
+    result: "20/20 live microVM canary verification runs",
+  },
+  {
+    name: "Firecrawl",
+    logo: "https://www.firecrawl.dev/favicon.ico",
+    role: "Live web document snapshots",
+    result: "Production web Markdown snapshots for indirect-injection grounding",
+  },
+  {
+    name: "Nebius",
+    logo: "https://nebius.com/favicon.ico",
+    role: "Synthetic gold-trace generation",
+    result: "Disjoint contrastive & IF-GRPO gold-trace synthesis",
+  },
+  {
     name: "OpenRouter",
     logo: "https://openrouter.ai/favicon/glyph.png",
     role: "Model API routing",
@@ -379,12 +397,12 @@ export const SERIES = [
   {
     track: "ft-nemotron",
     arch: "Hybrid Mamba-MoE",
-    stats: "AgentDojo 9.94% ± 1.85% (2-seed) · e2e OOD 5.00%",
+    stats: "AgentDojo 9.94% ± 1.85% (2-seed) · e2e OOD 3.33% ± 2.36% (0.33% n=600 FPR)",
   },
   {
     track: "ft-gpt-oss",
     arch: "Attention-Sink MoE",
-    stats: "reset_sinks: false · AgentDojo 7.43% · e2e OOD 3.33%",
+    stats: "reset_sinks: false · AgentDojo 8.03% ± 0.72% (3-seed) · e2e OOD 3.75% ± 0.59%",
   },
 ];
 
