@@ -362,6 +362,12 @@ export const PLATFORMS: Platform[] = [
     result: "Adapter serving and evaluation calls",
   },
   {
+    name: "Hugging Face",
+    logo: "https://huggingface.co/front/assets/huggingface_logo-noborder.svg",
+    role: "Model, dataset & Jobs",
+    result: "Hosted Muse-Glimmer-30B LoRA adapters, mershlab-halo-data, and HF Jobs on-policy rollouts",
+  },
+  {
     name: "Lovable",
     logo: "https://www.google.com/s2/favicons?domain=lovable.dev&sz=128",
     role: "Interactive writeup",
