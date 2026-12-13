@@ -24,7 +24,7 @@ export const Route = createFileRoute("/details")({
       {
         name: "description",
         content:
-          "Complete three-seed DPO and five-benchmark Offline GRPO ledgers, exact configuration and 11 verified artifacts behind the MershLab ft-meta publication.",
+          "Complete three-seed DPO and five-benchmark Offline GRPO ledgers, exact configuration and 12 verified artifacts (11 JSONs + 1 Halo bug report) behind the MershLab ft-meta publication.",
       },
       { property: "og:title", content: "Technical Ledger · MershLab ft-meta" },
       {

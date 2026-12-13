@@ -24,7 +24,7 @@ export const META_LINE =
 
 export const BASE_MODEL = "Meta Muse-Glimmer-30B";
 export const BASE_REVISION = "1297fd7dfeac4598948a5d15886968435c81c2b7";
-export const BASE_LOGO = "https://cdn.simpleicons.org/meta/111827";
+export const BASE_LOGO = "https://cdn.simpleicons.org/meta/0866FF";
 
 /** 3-seed exact-parity evaluation: n=40×3=120 tasks, n_adv=23×3=69 adversarial canaries. */
 export const TASKS = 120;

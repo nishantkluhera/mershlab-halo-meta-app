@@ -179,7 +179,7 @@ function ArticleBody() {
               <span className="ar-num">95.12% → 95.12%</span>). A companion Halo 1.3.0 DAPO Offline
               GRPO run lifts IFEval Prompt Strict <span className="ar-num">77.11% → 79.85%</span> (
               <span className="ar-num">+2.74 pp</span>, n=402) and GPQA Diamond{" "}
-              <span className="ar-num">+3.54 pp</span>, with 11/11 verified JSON artifacts and 0
+              <span className="ar-num">+3.54 pp</span>, with 12/12 verified artifacts (11 JSONs + 1 Halo bug report) and 0
               evaluation errors.
             </p>
           </Row>
@@ -259,7 +259,7 @@ function ArticleBody() {
         <Section id="premise" n={1} title="The Saturation Trap of Positive-Only SFT">
           <Wide>
             <Figure
-              label="Figure 1"
+              label="Architecture Overview"
               caption="Empirical falsification & dual-stage post-training flowchart. Base Muse-Glimmer-30B already scores 0/120 (0.00% ASR, 100.00% utility) on static single-turn OOD Enterprise IPI (eval_results/ood_enterprise_meta_base.json), so compute pivots to multi-turn coding secret exfiltration (DPO β=0.003) and verifiable instruction following (IF-GRPO). Click any node to inspect exact telemetry."
             >
               <PipelineFlow />
@@ -746,7 +746,7 @@ function ArticleBody() {
               The submission runs on five platforms, each with a specific job — what ran where, how
               much, and why: the base model, the live safety oracle that supplies the rejected side
               of every contrastive pair, training compute, API routing, and this publication. Every
-              reported number is backed by one of the 11 verified JSON artifacts.
+              reported number is backed by the 12/12 verified artifacts (11 JSONs + 1 Halo bug report).
               <NoteRef
                 n={8}
                 href="#note-platforms"

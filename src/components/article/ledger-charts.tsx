@@ -63,7 +63,10 @@ export function CanaryParetoChart() {
               <div className="ar-lchart-track">
                 <div
                   className={`ar-lchart-fill ${tone}`}
-                  style={{ width: drawn ? `${pct}%` : "0%" }}
+                  style={{
+                    width: drawn ? `${pct}%` : "0%",
+                    ...(tone === "is-base" ? { backgroundColor: "#64748B" } : {}),
+                  }}
                 />
               </div>
               <span className="ar-lchart-val ar-num">{labelFor(m)}</span>
