@@ -326,7 +326,7 @@ export const REPRODUCE = [
 export const BIBTEX = `@misc{luhera2026calibration,
   title  = {Beta-Calibrated Contrastive DPO and Verifiable
             Offline GRPO on Muse-Glimmer-30B},
-  author = {Luhera, Nishant},
+  author = {Luhera, Nishant and Gupta, Mohak},
   year   = {2026},
   month  = dec,
   note   = {MershLab Research. White Circle Halo Competition 2026,
